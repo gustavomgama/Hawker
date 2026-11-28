@@ -69,6 +69,8 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 
 - [x] Keep the hawker's own dot moving between requests: the route map only read the position the last `#workspace` replace rendered, so while the hawker drove with no stop changing, their marker and the line to the first stop stayed at the spot they left; `position_controller.js` now dispatches a `hawker:position` document event with each fix before posting it, and `route_map_controller.js` moves the hawker marker, rebuilds the polyline and refits from that event without re-initialising Leaflet, removing the listener in `disconnect` so a workspace replace cannot leak one; no server work per ping, and a second hawker screen still moves on the next replace
 
+- [x] Tell the hawker what a waiting request costs: the map drew a request as a ring but the rows said only a name, so planning the route as orders arrived meant guessing; `Stop#detour_km` measures the extra travel from `HawkerProfile#last_position` with the request inserted at the place `accept!` would choose, `Stop.workspace_locals` precomputes one `detours` hash per render (one position read, one route read, no query per row) and each request row prints `adds N.N km`, rounded up to 0.1 and omitted without a position or a pin, tests
+
 ## Blocked
 
 * Decided (user): HTTP basic from `HAWKER_USERNAME`/`HAWKER_PASSWORD` **stays**. A password login with `has_secure_password` and a session does not replace it, so that item is dropped from the backlog. Recorded in `AGENTS.md` §12.

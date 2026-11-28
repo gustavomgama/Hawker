@@ -128,6 +128,28 @@ class StopTest < ActiveSupport::TestCase
     assert_equal [ first.id, beyond.id ], Stop.on_route.pluck(:id)
   end
 
+  test "a waiting request says how many kilometres it would add to the route" do
+    profile.go_online!
+    Position.create!(latitude: 0, longitude: 0)
+    Stop.request!(customer_name: "Ana", address: "Rua A", latitude: 0, longitude: 0.01).accept!
+    Stop.request!(customer_name: "Bo", address: "Rua B", latitude: 0, longitude: 0.03).accept!
+    request = Stop.request!(customer_name: "Bia", address: "Rua C", latitude: 0.01, longitude: 0.02)
+
+    assert_equal 1.0, request.detour_km(Stop.on_route.to_a)
+  end
+
+  test "a request has no detour to report without a pin or without a position" do
+    profile.go_online!
+    request = Stop.request!(customer_name: "Ana", address: "Rua A", latitude: 0.01, longitude: 0.005)
+
+    assert_nil request.detour_km(Stop.on_route.to_a)
+
+    Position.create!(latitude: 0, longitude: 0)
+    unpinned = Stop.request!(customer_name: "Bia", address: "Rua B")
+
+    assert_nil unpinned.detour_km(Stop.on_route.to_a)
+  end
+
   test "a stop without a pin lands at the end of the route" do
     profile.go_online!
     Position.create!(latitude: -25.4289, longitude: -49.2700)

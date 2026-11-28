@@ -114,6 +114,27 @@ class HawkersControllerTest < ActionDispatch::IntegrationTest
     assert_select "#workspace ol.route li:nth-child(2)", /Rua A 10/
   end
 
+  test "a waiting request says what accepting it adds to the route" do
+    profile.go_online!
+    Position.create!(latitude: 0, longitude: 0)
+    Stop.request!(customer_name: "Ana", address: "Rua A", latitude: 0, longitude: 0.01).accept!
+    Stop.request!(customer_name: "Bo", address: "Rua B", latitude: 0, longitude: 0.03).accept!
+    Stop.request!(customer_name: "Bia", address: "Rua C", latitude: 0.01, longitude: 0.02)
+
+    get hawker_path, headers: hawker_auth
+
+    assert_select "#workspace ul.requests li", text: /adds 1\.0 km/
+  end
+
+  test "a waiting request says nothing about its cost without a position to measure from" do
+    profile.go_online!
+    Stop.request!(customer_name: "Ana", address: "Rua A", latitude: 0.01, longitude: 0.005)
+
+    get hawker_path, headers: hawker_auth
+
+    assert_select "#workspace ul.requests li p", text: /adds/, count: 0
+  end
+
   test "everything starts empty on the route" do
     profile.go_online!
 

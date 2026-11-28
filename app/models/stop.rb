@@ -21,7 +21,12 @@ class Stop < ApplicationRecord
   after_commit :broadcast_changes, if: -> { previously_new_record? || saved_change_to_status? }
 
   def self.workspace_locals
-    { requests: requested.includes(:customer).order(:created_at), route: on_route.includes(:customer), last_position: HawkerProfile.instance.last_position }
+    last_position = HawkerProfile.instance.last_position
+    route = on_route.includes(:customer)
+    requests = requested.includes(:customer).order(:created_at)
+    pinned = route.to_a
+    detours = requests.each_with_object({}) { |stop, out| out[stop.id] = stop.detour_km(pinned, last_position) }
+    { requests: requests, route: route, last_position: last_position, detours: detours }
   end
 
   def self.request!(customer_name:, address:, latitude: nil, longitude: nil)
@@ -92,6 +97,19 @@ class Stop < ApplicationRecord
     [ (km / PACE_KM_PER_HOUR * 12).ceil * 5, 5 ].max
   end
 
+  def detour_km(route, start = HawkerProfile.instance.last_position)
+    return if latitude.nil? || longitude.nil? || start.nil?
+
+    index = insertion_index(route, start)
+    before = route.first(index).reverse.find { |stop| stop.latitude && stop.longitude } || start
+    after = route.drop(index).find { |stop| stop.latitude && stop.longitude }
+
+    extra = km_between(before, self)
+    extra += km_between(self, after) - km_between(before, after) if after
+
+    (extra * 10).ceil / 10.0
+  end
+
   def broadcast_stop_card
     broadcast_replace_to "stop_#{id}", target: "stop-card", partial: "home/stop", locals: { stop: self }
   end
@@ -105,10 +123,8 @@ class Stop < ApplicationRecord
     ordered.each_with_index { |stop, index| stop.update_column(:sequence, index + 1) }
   end
 
-  def insertion_index(route)
+  def insertion_index(route, start = HawkerProfile.instance.last_position)
     return route.size unless latitude && longitude
-
-    start = HawkerProfile.instance.last_position
     return route.size if start.nil?
 
     previous = start

@@ -6,6 +6,9 @@
       <li id="<%= dom_id(stop) %>" class="request">
         <p class="request-address"><%= stop.address %></p>
         <p class="stop-detail"><%= stop.customer.name %></p>
+        <% if (detour = detours[stop.id]) %>
+          <p class="stop-detail">adds <%= detour %> km</p>
+        <% end %>
         <div class="request-actions">
           <%= form_with url: stop_path(stop), method: :patch, class: "control" do |form| %>
             <%= form.hidden_field :state, value: "accepted" %>
