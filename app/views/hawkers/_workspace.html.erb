@@ -5,7 +5,7 @@
     <% requests.each do |stop| %>
       <li id="<%= dom_id(stop) %>" class="request">
         <p class="request-address"><%= stop.address %></p>
-        <p class="stop-detail"><%= [ stop.customer.name, stop.items ].compact_blank.join(" · ") %></p>
+        <p class="stop-detail"><%= stop.customer.name %></p>
         <div class="request-actions">
           <%= form_with url: stop_path(stop), method: :patch, class: "control" do |form| %>
             <%= form.hidden_field :state, value: "accepted" %>
@@ -28,7 +28,7 @@
         <span class="route-position"><%= stop.sequence %></span>
         <div class="route-body">
           <p class="route-address"><%= stop.address %></p>
-          <p class="stop-detail"><%= [ stop.customer.name, stop.items ].compact_blank.join(" · ") %></p>
+          <p class="stop-detail"><%= stop.customer.name %></p>
           <%= form_with url: stop_path(stop), method: :patch, class: "control" do |form| %>
             <%= form.hidden_field :state, value: stop.status == "arrived" ? "fulfilled" : "arrived" %>
             <% if stop.status == "arrived" %>

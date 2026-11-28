@@ -77,7 +77,7 @@ class HawkersControllerTest < ActionDispatch::IntegrationTest
 
   test "the screen lists the requests waiting for an answer and nothing else" do
     profile.go_online!
-    waiting = Stop.request!(customer_name: "Ana", address: "Rua A 10", items: "2 empanadas")
+    waiting = Stop.request!(customer_name: "Ana", address: "Rua A 10")
     taken = Stop.request!(customer_name: "Bo", address: "Rua B 20")
     taken.accept!
 

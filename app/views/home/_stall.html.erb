@@ -16,10 +16,6 @@
         Where to find you
         <%= form.text_field :address, required: true, autocomplete: "street-address" %>
       </label>
-      <label>
-        What you want
-        <%= form.text_area :items, rows: 2 %>
-      </label>
       <%= form.submit "Ask for a stop", class: "button" %>
     <% end %>
   <% end %>

@@ -3,7 +3,7 @@ require "test_helper"
 class StopTest < ActiveSupport::TestCase
   test "cannot request a stop while the hawker is offline" do
     assert_raises(Stop::Unavailable) do
-      Stop.request!(customer_name: "Ana", address: "Rua A 10", items: "1")
+      Stop.request!(customer_name: "Ana", address: "Rua A 10")
     end
 
     assert_equal 0, Stop.count
@@ -49,23 +49,22 @@ class StopTest < ActiveSupport::TestCase
     assert_includes streams.first.at("template").inner_html, "1 on the route"
   end
 
-  test "the route shows who the stop is for and what they asked for" do
+  test "the route shows who the stop is for" do
     profile.go_online!
-    stop = Stop.request!(customer_name: "Ana", address: "Rua A 10", items: "Pao e leite")
+    stop = Stop.request!(customer_name: "Ana", address: "Rua A 10")
 
     streams = capture_turbo_stream_broadcasts("hawker_workspace") { stop.accept! }
 
     template = streams.first.at("template").inner_html
     assert_includes template, "Rua A 10"
     assert_includes template, "Ana"
-    assert_includes template, "Pao e leite"
   end
 
   test "accepting appends a stop to the route order" do
     profile.go_online!
 
-    first = Stop.request!(customer_name: "Ana", address: "Rua A 10", items: "1")
-    second = Stop.request!(customer_name: "Bia", address: "Rua B 20", items: "2")
+    first = Stop.request!(customer_name: "Ana", address: "Rua A 10")
+    second = Stop.request!(customer_name: "Bia", address: "Rua B 20")
 
     assert_equal "requested", first.status
     assert_nil first.sequence
@@ -79,7 +78,7 @@ class StopTest < ActiveSupport::TestCase
 
   test "accepting moves a requested stop to accepted" do
     profile.go_online!
-    stop = Stop.request!(customer_name: "Ana", address: "Rua A 10", items: "1")
+    stop = Stop.request!(customer_name: "Ana", address: "Rua A 10")
 
     stop.accept!
 
@@ -89,7 +88,7 @@ class StopTest < ActiveSupport::TestCase
 
   test "a stop cannot be accepted twice" do
     profile.go_online!
-    stop = Stop.request!(customer_name: "Ana", address: "Rua A 10", items: "1")
+    stop = Stop.request!(customer_name: "Ana", address: "Rua A 10")
     stop.accept!
 
     assert_raises(Stop::InvalidTransition) { stop.accept! }
@@ -97,7 +96,7 @@ class StopTest < ActiveSupport::TestCase
 
   test "declining a requested stop ends it" do
     profile.go_online!
-    stop = Stop.request!(customer_name: "Ana", address: "Rua A 10", items: "1")
+    stop = Stop.request!(customer_name: "Ana", address: "Rua A 10")
 
     stop.decline!
 
@@ -106,7 +105,7 @@ class StopTest < ActiveSupport::TestCase
 
   test "arriving and fulfilling complete the stop" do
     profile.go_online!
-    stop = Stop.request!(customer_name: "Ana", address: "Rua A 10", items: "1")
+    stop = Stop.request!(customer_name: "Ana", address: "Rua A 10")
     stop.accept!
     stop.arrive!
     stop.fulfill!

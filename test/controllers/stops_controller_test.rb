@@ -5,14 +5,13 @@ class StopsControllerTest < ActionDispatch::IntegrationTest
     profile.go_online!
 
     assert_difference -> { Stop.requested.count }, 1 do
-      post stops_path, params: { stop: { customer_name: "Ana", address: "Rua A 10", items: "2 empanadas" } }
+      post stops_path, params: { stop: { customer_name: "Ana", address: "Rua A 10" } }
     end
 
     assert_redirected_to root_path
 
     stop = Stop.requested.includes(:customer).last
     assert_equal "Rua A 10", stop.address
-    assert_equal "2 empanadas", stop.items
     assert_equal "Ana", stop.customer.name
 
     follow_redirect!

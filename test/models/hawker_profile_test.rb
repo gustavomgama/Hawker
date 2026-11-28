@@ -44,7 +44,7 @@ class HawkerProfileTest < ActiveSupport::TestCase
 
   test "going offline voids requested stops" do
     profile.go_online!
-    stop = Stop.request!(customer_name: "Ana", address: "Rua A 10", items: "2 empanadas")
+    stop = Stop.request!(customer_name: "Ana", address: "Rua A 10")
 
     profile.go_offline!
 
@@ -53,7 +53,7 @@ class HawkerProfileTest < ActiveSupport::TestCase
 
   test "going offline drops accepted stops" do
     profile.go_online!
-    stop = Stop.request!(customer_name: "Ana", address: "Rua A 10", items: "2 empanadas")
+    stop = Stop.request!(customer_name: "Ana", address: "Rua A 10")
     stop.accept!
 
     profile.go_offline!
@@ -63,8 +63,8 @@ class HawkerProfileTest < ActiveSupport::TestCase
 
   test "going offline clears the route order" do
     profile.go_online!
-    first = Stop.request!(customer_name: "Ana", address: "Rua A 10", items: "1")
-    second = Stop.request!(customer_name: "Bia", address: "Rua B 20", items: "2")
+    first = Stop.request!(customer_name: "Ana", address: "Rua A 10")
+    second = Stop.request!(customer_name: "Bia", address: "Rua B 20")
     first.accept!
     second.accept!
 
@@ -76,7 +76,7 @@ class HawkerProfileTest < ActiveSupport::TestCase
 
   test "pausing keeps accepted stops on the route" do
     profile.go_online!
-    stop = Stop.request!(customer_name: "Ana", address: "Rua A 10", items: "1")
+    stop = Stop.request!(customer_name: "Ana", address: "Rua A 10")
     stop.accept!
 
     profile.pause!
