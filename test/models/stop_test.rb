@@ -179,14 +179,4 @@ class StopTest < ActiveSupport::TestCase
 
     assert_equal %w[requested accepted arrived], [ requested, accepted, arrived ].map { |stop| stop.reload.status }
   end
-
-  test "a customer is reused by phone" do
-    profile.go_online!
-
-    Stop.request!(customer_name: "Ana", customer_phone: "11999", address: "Rua A 10", items: "1")
-    Stop.request!(customer_name: "Ana", customer_phone: "11999", address: "Rua B 20", items: "2")
-
-    assert_equal 1, Customer.count
-    assert_equal 2, Customer.first.stops.count
-  end
 end

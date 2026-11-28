@@ -44,6 +44,8 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 
 - [x] Cover every refused transition: only "cannot be accepted twice" was tested, so `requested.arrive!`, `requested.fulfill!`, `requested.drop!`, `accepted.void!`, `accepted.decline!`, `accepted.fulfill!`, `arrived.accept!` and `arrived.decline!` could each stop raising without a failing test; one test drives all eight and reloads the rows to prove a refused call wrote nothing, and mutating a single `ensure_status!` guard makes it fail
 
+- [x] Delete the phone-identity path the decision already dropped: `Stop.request!` still accepted a `customer_phone:` nothing passed, deduplicated customers by it, and a test kept the path alive, although the customer screen collects only a name, an address and the items and `AGENTS.md` 12 records "no customer identity by phone"; the keyword and `find_or_build_customer` are gone, so a request now creates its own customer row, while `customers.phone`, its unique index and the seeded rows stay because dropping a column is irreversible and is the user's call
+
 ## Blocked
 
 * Decided (user): HTTP basic from `HAWKER_USERNAME`/`HAWKER_PASSWORD` **stays**. A password login with `has_secure_password` and a session does not replace it, so that item is dropped from the backlog. Recorded in `AGENTS.md` §12.

@@ -19,25 +19,17 @@ class Stop < ApplicationRecord
     { requests: requested.includes(:customer).order(:created_at), route: on_route.includes(:customer) }
   end
 
-  def self.request!(customer_name:, address:, items: nil, customer_phone: nil)
+  def self.request!(customer_name:, address:, items: nil)
     raise Unavailable, "the hawker is not working" unless HawkerProfile.instance.working?
 
     transaction do
       create!(
-        customer: find_or_build_customer(customer_name, customer_phone),
+        customer: Customer.create!(name: customer_name),
         address: address,
         items: items
       )
     end
   end
-
-  def self.find_or_build_customer(name, phone)
-    customer = phone.present? ? Customer.find_or_initialize_by(phone: phone) : Customer.new
-    customer.name = name
-    customer.save! if customer.new_record? || customer.changed?
-    customer
-  end
-  private_class_method :find_or_build_customer
 
   def accept!
     ensure_status!("requested")
