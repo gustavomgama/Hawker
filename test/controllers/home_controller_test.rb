@@ -16,6 +16,12 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "turbo-cable-stream-source"
   end
 
+  test "declares the page language so a screen reader picks the right voice" do
+    get "/"
+
+    assert_select "html[lang=en]"
+  end
+
   test "says the hawker is not working while offline" do
     get "/"
 

@@ -63,7 +63,7 @@ Run in this order; cheapest first. Each is expected to pass with the stated outp
 | `ruby bin/rails zeitwerk:check` | autoloading/eager-load integrity, catches misplaced or misnamed files | `All is good!` |
 | `ruby bin/rails db:test:prepare`, `ruby bin/rails db:migrate`, then `git diff --exit-code -- db/schema.rb` | `db/schema.rb` is what `db/migrate` produces; a migration without its schema update fails here | empty diff, exit `0` |
 | `ruby bin/rubocop` | omakase style | `44 files inspected, no offenses detected` (count grows) |
-| `ruby bin/rails test` | domain rules and state transitions | `61 runs, 223 assertions, 0 failures` (counts grow) |
+| `ruby bin/rails test` | domain rules and state transitions | `62 runs, 225 assertions, 0 failures` (counts grow) |
 | `ruby bin/brakeman --no-pager` | security static analysis | `No warnings found`, exit `0` |
 | `ruby bin/bundler-audit check --update` | CVEs against `Gemfile.lock` via ruby-advisory-db | `No vulnerabilities found` |
 | `ruby bin/importmap audit` | vulnerable pinned JS packages | `No vulnerable packages found` |
@@ -183,7 +183,7 @@ with a process manager instead of bolting onto the current script.
 - No inline `<script>` or `<style>`. The CSP initializer is fully commented out, so nothing is protecting inline content today — enable `content_security_policy` before adding third-party scripts.
 - Partials: `_name.html.erb`, locals passed explicitly, no reliance on controller instance variables.
 - Extract a partial when a template exceeds ~50 lines or a block repeats twice.
-- Accessibility is not optional: every input has a `<label>`, dynamic regions announce with `aria-live`, heading order is logical, focus is visible, color is never the only signal, tap targets ≥ 44px.
+- Accessibility is not optional: `<html lang>` names the page language, every input has a `<label>`, dynamic regions announce with `aria-live`, heading order is logical, focus is visible, color is never the only signal, tap targets ≥ 44px.
 - Forms: `form_with model:`; never hand-roll CSRF tokens or method overrides.
 
 ---

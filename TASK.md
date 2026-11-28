@@ -22,6 +22,7 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 - [x] The hawker workspace reads every requested customer in one query instead of one per stop, guarded by a Prosopite assertion that survives the test query cache
 - [x] A request with a blank name or address is refused with a customer-readable `alert` instead of the bare `422` Rails returns, and writes nothing, test
 - [x] Stop `README.md` quoting a test count that drifts: the gate section now points at `AGENTS.md` §4 for expected output
+- [x] The layout declares the page language: `<html lang="<%= I18n.locale %>">`, test
 
 ## Blocked
 
