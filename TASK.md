@@ -25,6 +25,9 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 * Decided (user): **no customer identity by phone**. The name and address a customer types on the request are enough, so the phone-identity item is dropped. Recorded in `AGENTS.md` §12.
 * Decided (user): positions are kept **until the hawker goes offline** — `PrunePositionsJob` deletes every row when `availability` leaves `online`, and a ping sent while not broadcasting is refused with `409` and writes nothing. `solid_queue` and `solid_cable` are wired for production (`AGENTS.md` §10); `solid_cache` stays unwired until something needs it.
 * Decided (user): while paused the customer sees the last recorded position **as text** — "Last seen at 14:03" — never a map or a pin. `/` and the availability broadcast both render it from `HawkerProfile#last_position`, gated on `working?`, so nothing lingers once the hawker is offline and the positions are pruned.
+* Blocked (host capability): the `Dockerfile` still installs Node and runs `yarn install --immutable` over a `package.json` and `yarn.lock` this repo does not have, so the image cannot build. Deleting those lines needs a Docker daemon to prove it, and `docker` on this machine is a shim that hangs without a daemon. Do not change the `Dockerfile` until `docker build .` can run.
+* Blocked (secret): `.github/workflows/renovate.yml` needs the repository secret `RENOVATE_TOKEN` (classic PAT, `repo` + `workflow`). Until it exists the weekly job fails and opens no PRs; `bin/ci` is unaffected.
+* Blocked (decision): the customer copy conflict in "Needs a decision" below is why `Your hawker is not working` stays in §3 and in its two test assertions. One answer settles both.
 
 ## Needs a decision from the user
 
@@ -38,3 +41,4 @@ Not checkboxes on purpose: an unanswered question must never block the loop from
 * Is there a maximum number of stops, and what happens at the limit?
 * Does the hawker see any internal timing per stop?
 * What exactly does the offline customer screen say: `Your hawker is not working` (§3, line 33, which is what the app renders) or `The hawker stopped working` (decision 10 on line 53, line 134, line 287, and `docs/loop-prompt.md`)? The product doc contradicts itself, so the copy and its two test assertions stay where they are until one wins.
+* Which time zone should `Last seen at 14:03` show? `config.time_zone` is unset, so it prints UTC for everyone; naming a zone is a one-line change plus a test.
