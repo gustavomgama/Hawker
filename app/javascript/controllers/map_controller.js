@@ -32,8 +32,10 @@ export default class extends Controller {
     this.map?.remove()
 
     if (this.pick) {
-      this.input("latitude").value = ""
-      this.input("longitude").value = ""
+      const latitude = this.input("latitude")
+      const longitude = this.input("longitude")
+      if (latitude) latitude.value = ""
+      if (longitude) longitude.value = ""
     }
   }
 

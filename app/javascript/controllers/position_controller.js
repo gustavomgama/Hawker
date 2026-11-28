@@ -12,7 +12,7 @@ export default class extends Controller {
   }
 
   disconnect() {
-    navigator.geolocation.clearWatch(this.watch)
+    if (this.watch) navigator.geolocation.clearWatch(this.watch)
   }
 
   report({ latitude, longitude }) {
