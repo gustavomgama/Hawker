@@ -1,16 +1,15 @@
 import { Controller } from "@hotwired/stimulus"
 
+const LINE = { color: "#f0b429", weight: 2, opacity: 0.5, dashArray: "6 6" }
+
 export default class extends Controller {
   static values = { here: Array, stops: Array, requests: Array }
 
   async connect() {
     if (!this.stopsValue.length && !this.requestsValue.length) return
 
-    const here = this.hereValue.length === 2 ? [ this.hereValue ] : []
-    const route = [ ...here, ...this.stopsValue ]
-    const points = [ ...route, ...this.requestsValue ]
-
     const L = await import("leaflet")
+    this.L = L
     this.map = L.map(this.element, {
       zoomControl: false,
       attributionControl: false,
@@ -22,19 +21,57 @@ export default class extends Controller {
 
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(this.map)
 
-    here.forEach((point) => L.circleMarker(point, { radius: 7, weight: 3, color: "#f0b429", fillColor: "#f0b429", fillOpacity: 1 }).addTo(this.map))
-    this.stopsValue.forEach((point) => L.circleMarker(point, { radius: 6, weight: 2, color: "#efe7d6", fillColor: "#efe7d6", fillOpacity: 0.9 }).addTo(this.map))
-    this.requestsValue.forEach((point) => L.circleMarker(point, { radius: 6, weight: 2, color: "#f0b429", dashArray: "3 3", fillOpacity: 0 }).addTo(this.map))
+    this.here = this.hereValue.length === 2 ? this.hereValue : null
+    if (this.here) this.hereMarker = this.mark(this.here)
+    this.stopsValue.forEach((point) => this.dot(point))
+    this.requestsValue.forEach((point) => this.ring(point))
 
-    if (route.length > 1) {
-      L.polyline(route, { color: "#f0b429", weight: 2, opacity: 0.5, dashArray: "6 6" }).addTo(this.map)
-    }
+    const route = this.route()
+    if (route.length > 1) this.polyline = L.polyline(route, LINE).addTo(this.map)
 
-    this.map.fitBounds(points, { padding: [ 24, 24 ], maxZoom: 15 })
+    this.frame()
     this.map.invalidateSize()
+
+    this.onFix = (event) => this.follow(event.detail)
+    document.addEventListener("hawker:position", this.onFix)
   }
 
   disconnect() {
+    if (this.onFix) document.removeEventListener("hawker:position", this.onFix)
     this.map?.remove()
+  }
+
+  follow({ latitude, longitude }) {
+    if (!this.map) return
+
+    this.here = [ latitude, longitude ]
+    if (this.hereMarker) this.hereMarker.setLatLng(this.here)
+    else this.hereMarker = this.mark(this.here)
+
+    const route = this.route()
+    if (this.polyline) this.polyline.setLatLngs(route)
+    else if (route.length > 1) this.polyline = this.L.polyline(route, LINE).addTo(this.map)
+
+    this.frame()
+  }
+
+  route() {
+    return this.here ? [ this.here, ...this.stopsValue ] : [ ...this.stopsValue ]
+  }
+
+  frame() {
+    this.map.fitBounds([ ...this.route(), ...this.requestsValue ], { padding: [ 24, 24 ], maxZoom: 15 })
+  }
+
+  mark(point) {
+    return this.L.circleMarker(point, { radius: 7, weight: 3, color: "#f0b429", fillColor: "#f0b429", fillOpacity: 1 }).addTo(this.map)
+  }
+
+  dot(point) {
+    return this.L.circleMarker(point, { radius: 6, weight: 2, color: "#efe7d6", fillColor: "#efe7d6", fillOpacity: 0.9 }).addTo(this.map)
+  }
+
+  ring(point) {
+    return this.L.circleMarker(point, { radius: 6, weight: 2, color: "#f0b429", dashArray: "3 3", fillOpacity: 0 }).addTo(this.map)
   }
 }

@@ -16,6 +16,8 @@ export default class extends Controller {
   }
 
   report({ latitude, longitude }) {
+    document.dispatchEvent(new CustomEvent("hawker:position", { detail: { latitude, longitude } }))
+
     fetch("/positions", {
       method: "POST",
       headers: {
