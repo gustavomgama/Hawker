@@ -126,6 +126,13 @@ class StopTest < ActiveSupport::TestCase
     end
   end
 
+  test "a stop read without its customer preloaded refuses to guess" do
+    profile.go_online!
+    Stop.request!(customer_name: "Ana", address: "Rua A 10")
+
+    assert_raises(ActiveRecord::StrictLoadingViolationError) { Stop.first.customer }
+  end
+
   test "the workspace reads every stop's customer without a query per stop" do
     profile.go_online!
     3.times { |i| Stop.request!(customer_name: "Ana #{i}", address: "Rua #{i}") }

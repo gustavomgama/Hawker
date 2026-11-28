@@ -37,6 +37,7 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 - [x] Enforce both state columns twice: `hawker_profiles.availability` and `stops.status` gain DB check constraints (added `validate: false`, validated by their own follow-up migration as `strong_migrations` demands), and `HawkerProfile` gains the `availability` inclusion validation it never had, so a hand-written value can no longer make the hawker invisibly offline or hide a stop from `on_route`
 - [x] Enforce the coordinate range twice: `positions.latitude`/`longitude` gain check constraints behind the existing model validations, so a hand-written ping can no longer store a point the customer screen would render as a pin in the wrong country
 - [x] Make the schema dump stable: the state constraints and the route-sequence partial index stated their value sets with `IN (...)`, which PostgreSQL dumps as an `ARRAY[...]::text[]` that stores differently when re-executed, so `bin/ci` diffed its own schema dump against itself; rewriting the three predicates as plain `col = 'a' OR col = 'b'` comparisons makes `db/schema.rb` a fixed point, with the trap documented in `AGENTS.md` A§17
+- [x] Make the workspace's customer read loud: `AGENTS.md` §15 asked for `strict_loading` on hot associations and `Stop#customer` was never marked, so a view that forgot `includes(:customer)` added a query per row silently; a lazy `stop.customer` now raises, the one test that read it lazily preloads, test
 
 ## Blocked
 

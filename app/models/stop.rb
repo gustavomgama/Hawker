@@ -5,7 +5,7 @@ class Stop < ApplicationRecord
   STATUSES = %w[requested accepted arrived fulfilled declined expired voided dropped].freeze
   ON_ROUTE = %w[accepted arrived].freeze
 
-  belongs_to :customer
+  belongs_to :customer, strict_loading: true
 
   validates :address, presence: true
   validates :status, inclusion: { in: STATUSES }

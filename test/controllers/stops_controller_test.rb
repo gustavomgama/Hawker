@@ -10,7 +10,7 @@ class StopsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to root_path
 
-    stop = Stop.requested.last
+    stop = Stop.requested.includes(:customer).last
     assert_equal "Rua A 10", stop.address
     assert_equal "2 empanadas", stop.items
     assert_equal "Ana", stop.customer.name
