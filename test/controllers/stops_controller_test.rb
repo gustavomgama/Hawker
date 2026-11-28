@@ -155,4 +155,26 @@ class StopsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
     assert_equal "requested", stop.reload.status
   end
+
+  test "the request form carries the pin the map fills in" do
+    profile.go_online!
+
+    get "/"
+
+    assert_select "input#stop_latitude[name=?]", "stop[latitude]"
+    assert_select "input#stop_longitude[name=?]", "stop[longitude]"
+    assert_select "p.hint", "Tap the map to mark exactly where you are."
+  end
+
+  test "a request sent with a pin keeps it" do
+    profile.go_online!
+
+    post stops_path, params: { stop: { customer_name: "Ana", address: "Rua A 10", latitude: "-25.4289", longitude: "-49.2717" } }
+
+    assert_redirected_to root_path
+
+    stop = Stop.requested.last
+    assert_equal BigDecimal("-25.4289"), stop.latitude
+    assert_equal BigDecimal("-49.2717"), stop.longitude
+  end
 end

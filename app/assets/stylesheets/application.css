@@ -299,3 +299,9 @@ body {
 .map-credit a {
   color: rgb(239 231 214 / 55%);
 }
+
+.hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: rgb(239 231 214 / 62%);
+}

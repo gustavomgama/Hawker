@@ -19,6 +19,11 @@ export default class extends Controller {
     this.pin = L.circleMarker(fix, { radius: 8, weight: 3, color: "#f0b429", fillColor: "#f0b429", fillOpacity: 1 }).addTo(this.map)
     this.observer = new MutationObserver(() => this.follow())
     this.observer.observe(this.element, { childList: true })
+
+    if (this.input("latitude") && this.input("longitude")) {
+      this.map.on("click", (event) => this.mark(L, event.latlng))
+    }
+
     this.map.invalidateSize()
   }
 
@@ -32,7 +37,19 @@ export default class extends Controller {
     if (!fix) return
 
     this.pin.setLatLng(fix)
-    this.map.panTo(fix)
+    if (!this.pick) this.map.panTo(fix)
+  }
+
+  mark(L, latlng) {
+    this.input("latitude").value = latlng.lat.toFixed(6)
+    this.input("longitude").value = latlng.lng.toFixed(6)
+
+    this.pick ||= L.circleMarker(latlng, { radius: 7, weight: 3, color: "#efe7d6", fillColor: "#efe7d6", fillOpacity: 0.9 }).addTo(this.map)
+    this.pick.setLatLng(latlng)
+  }
+
+  input(name) {
+    return document.querySelector(`#stop_${name}`)
   }
 
   fix() {

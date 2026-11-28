@@ -261,6 +261,9 @@ Rails application with the first product slice in it:
   it also shows where: a passive OpenStreetMap view with the hawker's pin, moved in place
   by each position ping without a reload, and removed again on pause or going offline.
 - HTTP basic is the hawker's login; customers still have no identity.
+- A request can carry the customer's coordinates: the customer clicks the map to drop a
+  pin, the stop keeps it, and the typed address stays required. A request sent while the
+  hawker is paused carries no pin, because there is no map to click then.
 - A request lands on an open hawker screen without a reload: `Stop` broadcasts the
   workspace over Turbo Streams; there is still no push notification to the hawker.
 - Position pings are append-only and are pruned when the hawker goes offline.

@@ -22,6 +22,11 @@
         Where to find you
         <%= form.text_field :address, required: true, autocomplete: "street-address" %>
       </label>
+      <%= form.hidden_field :latitude %>
+      <%= form.hidden_field :longitude %>
+      <% if profile.broadcasting? %>
+        <p class="hint">Tap the map to mark exactly where you are.</p>
+      <% end %>
       <%= form.submit "Ask for a stop", class: "button" %>
     <% end %>
   <% end %>

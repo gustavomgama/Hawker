@@ -2,11 +2,13 @@ class StopsController < ApplicationController
   before_action :authenticate_hawker, only: :update
 
   def create
-    attributes = params.require(:stop).permit(:customer_name, :address)
+    attributes = params.require(:stop).permit(:customer_name, :address, :latitude, :longitude)
 
     Stop.request!(
       customer_name: attributes[:customer_name],
-      address: attributes[:address]
+      address: attributes[:address],
+      latitude: attributes[:latitude],
+      longitude: attributes[:longitude]
     )
 
     redirect_to root_path, notice: "Your request is with the hawker."

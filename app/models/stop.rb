@@ -9,6 +9,9 @@ class Stop < ApplicationRecord
 
   validates :address, presence: true
   validates :status, inclusion: { in: STATUSES }
+  validates :latitude, numericality: { greater_than_or_equal_to: -90, less_than_or_equal_to: 90 }, allow_nil: true
+  validates :longitude, numericality: { greater_than_or_equal_to: -180, less_than_or_equal_to: 180 }, allow_nil: true
+  validate :location_paired
 
   scope :requested, -> { where(status: "requested") }
   scope :on_route, -> { where(status: ON_ROUTE).order(:sequence) }
@@ -19,11 +22,11 @@ class Stop < ApplicationRecord
     { requests: requested.includes(:customer).order(:created_at), route: on_route.includes(:customer) }
   end
 
-  def self.request!(customer_name:, address:)
+  def self.request!(customer_name:, address:, latitude: nil, longitude: nil)
     raise Unavailable, "the hawker is not working" unless HawkerProfile.instance.working?
 
     transaction do
-      create!(customer: Customer.create!(name: customer_name), address: address)
+      create!(customer: Customer.create!(name: customer_name), address: address, latitude: latitude, longitude: longitude)
     end
   end
 
@@ -64,6 +67,12 @@ class Stop < ApplicationRecord
   end
 
   private
+
+  def location_paired
+    return if latitude.nil? == longitude.nil?
+
+    errors.add(:base, "a stop needs both coordinates or neither")
+  end
 
   def broadcast_workspace
     return unless HawkerProfile.instance.working?

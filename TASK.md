@@ -53,6 +53,8 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 
 - [x] Show the hawker moving on the customer screen: the customer only ever read "Last seen at 14:03", never where, so `Position#broadcast_fix` now replaces a `#hawker-fix` span and, on the first ping of a page that rendered without a map, a `#map-waiting` span that installs a passive Leaflet map of OSM tiles, while `#map` is rendered only while the hawker is broadcasting (paused and offline stay text-only, decision 11), the pin moves without a reload and without touching the request form, and the map re-reads the swapped coordinates through a `MutationObserver` instead of re-initialising Leaflet on every ping, tests
 
+- [x] Let a request carry the customer's coordinates: the hawker route and any ETA need geometry, so `stops.latitude`/`longitude` are nullable decimals with ±90/±180 range and both-or-neither enforced by `Stop` and by three check constraints, `StopsController#create` permits and forwards them, the request form carries hidden `stop[latitude]`/`stop[longitude]` fields plus a one-line hint, and clicking the map the customer screen already draws fills them and leaves a bone-coloured marker, without turning the typed address into an optional field, tests
+
 ## Blocked
 
 * Decided (user): HTTP basic from `HAWKER_USERNAME`/`HAWKER_PASSWORD` **stays**. A password login with `has_secure_password` and a session does not replace it, so that item is dropped from the backlog. Recorded in `AGENTS.md` §12.

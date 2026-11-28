@@ -178,4 +178,52 @@ class StopTest < ActiveSupport::TestCase
 
     assert_equal %w[requested accepted arrived], [ requested, accepted, arrived ].map { |stop| stop.reload.status }
   end
+
+  test "a request keeps the coordinates the customer dropped" do
+    profile.go_online!
+
+    stop = Stop.request!(customer_name: "Ana", address: "Rua A 10", latitude: -25.4289, longitude: -49.2717)
+
+    assert_equal BigDecimal("-25.4289"), stop.reload.latitude
+    assert_equal BigDecimal("-49.2717"), stop.longitude
+  end
+
+  test "a request without a pin keeps working" do
+    profile.go_online!
+
+    stop = Stop.request!(customer_name: "Ana", address: "Rua A 10")
+
+    assert_nil stop.reload.latitude
+    assert_nil stop.longitude
+  end
+
+  test "half a pin or one off the map is refused" do
+    profile.go_online!
+
+    assert_raises(ActiveRecord::RecordInvalid) do
+      Stop.request!(customer_name: "Ana", address: "Rua A 10", latitude: -25.4289)
+    end
+
+    assert_raises(ActiveRecord::RecordInvalid) do
+      Stop.request!(customer_name: "Ana", address: "Rua A 10", latitude: 91, longitude: -49.2717)
+    end
+
+    assert_equal 0, Stop.count
+    assert_equal 0, Customer.count
+  end
+
+  test "the database refuses the coordinates the model cannot produce" do
+    profile.go_online!
+    stop = Stop.request!(customer_name: "Ana", address: "Rua A 10", latitude: -25.4289, longitude: -49.2717)
+
+    assert_raises(ActiveRecord::StatementInvalid) do
+      ActiveRecord::Base.transaction(requires_new: true) { stop.update_columns(latitude: 91) }
+    end
+
+    assert_raises(ActiveRecord::StatementInvalid) do
+      ActiveRecord::Base.transaction(requires_new: true) { stop.update_columns(longitude: nil) }
+    end
+
+    assert_equal BigDecimal("-25.4289"), stop.reload.latitude
+  end
 end
