@@ -34,6 +34,7 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 - [x] Guard the paused half of decision 5: a paused hawker still takes a request and keeps the accepted route, so pausing the map can never be mistaken for going offline, test
 - [x] Delete `app/javascript/controllers/hello_controller.js`: no view carries `data-controller` or `data-action`, so the scaffolding controller was dead weight; Stimulus and Turbo stay wired and both screens load with zero console errors and zero 4xx
 - [x] Remove the generator scaffolding the app never reaches: `app/views/pwa/` held only a Web Push service worker and a manifest nothing routed or linked, so both are gone with their commented-out route and layout lines, and every comment left in `app/`, `config/routes.rb`, `config/importmap.rb` and `config/ci.rb` is stripped; `test/comment_convention_test.rb` fails if a comment comes back
+- [x] Enforce both state columns twice: `hawker_profiles.availability` and `stops.status` gain DB check constraints (added `validate: false`, validated by their own follow-up migration as `strong_migrations` demands), and `HawkerProfile` gains the `availability` inclusion validation it never had, so a hand-written value can no longer make the hawker invisibly offline or hide a stop from `on_route`
 
 ## Blocked
 

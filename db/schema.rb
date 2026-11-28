@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_042000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_200100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -28,6 +28,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_042000) do
     t.boolean "broadcasting", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.check_constraint "availability::text = ANY (ARRAY['online'::character varying::text, 'offline'::character varying::text])", name: "hawker_profiles_availability_check"
   end
 
   create_table "positions", force: :cascade do |t|
@@ -52,6 +53,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_042000) do
     t.index ["sequence"], name: "index_stops_on_sequence", unique: true, where: "((status)::text = ANY (ARRAY[('accepted'::character varying)::text, ('arrived'::character varying)::text]))"
     t.index ["status", "sequence"], name: "index_stops_on_status_and_sequence"
     t.index ["status"], name: "index_stops_on_status"
+    t.check_constraint "status::text = ANY (ARRAY['requested'::character varying::text, 'accepted'::character varying::text, 'arrived'::character varying::text, 'fulfilled'::character varying::text, 'declined'::character varying::text, 'expired'::character varying::text, 'voided'::character varying::text, 'dropped'::character varying::text])", name: "stops_status_check"
   end
 
   add_foreign_key "stops", "customers"

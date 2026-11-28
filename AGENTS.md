@@ -62,8 +62,8 @@ Run in this order; cheapest first. Each is expected to pass with the stated outp
 | `bundle check` | `Gemfile.lock` satisfies every Gemfile constraint; no drift or unresolved gems | `The Gemfile's dependencies are satisfied` |
 | `ruby bin/rails zeitwerk:check` | autoloading/eager-load integrity, catches misplaced or misnamed files | `All is good!` |
 | `ruby bin/rails db:test:prepare`, `ruby bin/rails db:migrate`, then `git diff --exit-code -- db/schema.rb` | `db/schema.rb` is what `db/migrate` produces; a migration without its schema update fails here | empty diff, exit `0` |
-| `ruby bin/rubocop` | omakase style | `45 files inspected, no offenses detected` (count grows) |
-| `ruby bin/rails test` | domain rules and state transitions | `71 runs, 262 assertions, 0 failures` (counts grow) |
+| `ruby bin/rubocop` | omakase style | `47 files inspected, no offenses detected` (count grows) |
+| `ruby bin/rails test` | domain rules and state transitions | `74 runs, 267 assertions, 0 failures` (counts grow) |
 | `ruby bin/brakeman --no-pager` | security static analysis | `No warnings found`, exit `0` |
 | `ruby bin/bundler-audit check --update` | CVEs against `Gemfile.lock` via ruby-advisory-db | `No vulnerabilities found` |
 | `ruby bin/importmap audit` | vulnerable pinned JS packages | `No vulnerable packages found` |
@@ -143,7 +143,7 @@ with a process manager instead of bolting onto the current script.
 - Migrations must be reversible. Use `change` with reversible operations; write `up`/`down` when it is not.
 - Every foreign key gets `foreign_key: true` **and** an index. `add_reference :x, :y, foreign_key: true, index: true` is the default, not a nicety.
 - Every column used in `where`, `order` or `join` on a production path gets an index. Composite indexes order columns by selectivity, then by the query's sort.
-- Enforce invariants twice: model validation for the message, DB constraint for the truth (`null: false`, `default:`, unique index behind `validates uniqueness:`).
+- Enforce invariants twice: model validation for the message, DB constraint for the truth (`null: false`, `default:`, unique index behind `validates uniqueness:`, `add_check_constraint` behind an enum-like column). A check constraint is added with `validate: false` and validated by its own follow-up migration, because `strong_migrations` refuses to lock the table.
 - `string` columns: set `limit:` when the real-world limit is known.
 - No `default_scope`. It leaks into every association and cannot be escaped reliably. Use named scopes.
 - No business logic in `after_save`/`before_create`. Side effects (mail, jobs, cache busting) go in `after_commit`, and only when the effect needs committed data.

@@ -141,6 +141,17 @@ class StopTest < ActiveSupport::TestCase
     end
   end
 
+  test "the database refuses a status the model cannot produce" do
+    profile.go_online!
+    stop = Stop.request!(customer_name: "Ana", address: "Rua A 10")
+
+    assert_raises(ActiveRecord::StatementInvalid) do
+      ActiveRecord::Base.transaction(requires_new: true) { stop.update_columns(status: "teleported") }
+    end
+
+    assert_equal "requested", stop.reload.status
+  end
+
   test "a customer is reused by phone" do
     profile.go_online!
 

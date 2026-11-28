@@ -10,6 +10,18 @@ class HawkerProfileTest < ActiveSupport::TestCase
     assert_not profile.broadcasting?
   end
 
+  test "the database refuses an availability the model cannot produce" do
+    assert_raises(ActiveRecord::StatementInvalid) do
+      ActiveRecord::Base.transaction(requires_new: true) { profile.update_columns(availability: "busy") }
+    end
+
+    assert_not profile.reload.working?
+  end
+
+  test "the model refuses an availability it cannot produce" do
+    assert_not profile.update(availability: "busy")
+  end
+
   test "going online starts broadcasting" do
     profile.go_online!
 

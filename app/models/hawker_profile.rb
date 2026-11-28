@@ -3,6 +3,8 @@ class HawkerProfile < ApplicationRecord
   after_update_commit :broadcast_screen, if: -> { saved_change_to_availability? || saved_change_to_broadcasting? }
   after_update_commit :prune_positions, if: -> { saved_change_to_availability? && !working? }
 
+  validates :availability, inclusion: { in: %w[online offline] }
+
   def self.instance
     find_or_create_by!(id: 1)
   end
