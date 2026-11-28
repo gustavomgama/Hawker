@@ -85,6 +85,8 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 
 - [x] Close the hole a finished stop leaves in the route numbers: only `accept!` renumbered the route, so arriving and fulfilling the first of three stops left the remaining rows and dots labelled `2` and `3` while the screen said "2 on the route", and dropping a middle stop renumbered nothing at all; the two-phase renumber `accept!` already did is now a private `renumber(ordered)` that `fulfill!` and `drop!` also run inside their transaction, so the numbers a hawker reads stay `1..n` the moment the route shrinks, tests
 
+- [x] Make the route map survive a `#workspace` replace during its first import: `route_map_controller.js#connect` awaited `import("leaflet")` and then drew unconditionally, but a request arriving or a stop changing mid-import replaced `#workspace`, Stimulus ran `disconnect` on the old element while `this.map` was still undefined, and the resumed continuation then built a Leaflet map on a detached node and registered a `hawker:position` listener nothing would ever remove; `connect` now returns on `!this.element.isConnected` right after the import. Proven in the browser on `/hawker` with the leaflet module delayed 3s and the map element replaced at 240ms: with the line removed the detached element gained `leaflet-container` (`orphanMapBuilt: true`, `oldConnected: false`), with the line back it stayed a bare `map-canvas` and the reconnected map drew its one numbered dot, no second map in the document
+
 ## Blocked
 
 * Decided (user): HTTP basic from `HAWKER_USERNAME`/`HAWKER_PASSWORD` **stays**. A password login with `has_secure_password` and a session does not replace it, so that item is dropped from the backlog. Recorded in `AGENTS.md` §12.

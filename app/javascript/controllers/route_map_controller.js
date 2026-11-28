@@ -9,6 +9,8 @@ export default class extends Controller {
     if (!this.stopsValue.length && !this.requestsValue.length) return
 
     const L = await import("leaflet")
+    if (!this.element.isConnected) return
+
     this.L = L
     this.map = L.map(this.element, {
       zoomControl: false,
