@@ -29,18 +29,19 @@ class HawkersControllerTest < ActionDispatch::IntegrationTest
     assert_select "div[aria-live=polite] #workspace"
   end
 
-  test "the working screen listens for requests that arrive while it is open" do
+  test "the working screen listens for requests and for the day ending elsewhere" do
     profile.go_online!
 
     get hawker_path, headers: hawker_auth
 
-    assert_select "turbo-cable-stream-source", count: 1
+    assert_select "turbo-cable-stream-source", count: 2
   end
 
-  test "the idle screen does not listen for requests" do
+  test "the idle screen listens only for the day starting elsewhere" do
     get hawker_path, headers: hawker_auth
 
-    assert_select "turbo-cable-stream-source", count: 0
+    assert_select "turbo-cable-stream-source", count: 1
+    assert_select "#workspace", count: 0
   end
 
   test "going online from the screen starts working and broadcasting" do

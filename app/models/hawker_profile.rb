@@ -1,5 +1,6 @@
 class HawkerProfile < ApplicationRecord
   after_update_commit :broadcast_stall, if: -> { saved_change_to_availability? }
+  after_update_commit :broadcast_screen, if: -> { saved_change_to_availability? }
   after_update_commit :prune_positions, if: -> { saved_change_to_availability? && !working? }
 
   def self.instance
@@ -38,6 +39,10 @@ class HawkerProfile < ApplicationRecord
 
   def broadcast_stall
     broadcast_replace_to "hawker_profile", target: "stall", partial: "home/stall", locals: { profile: self, last_position: last_position }
+  end
+
+  def broadcast_screen
+    broadcast_replace_to "hawker_screen", target: "screen", partial: "hawkers/screen", locals: { profile: self }.merge(Stop.workspace_locals)
   end
 
   def prune_positions

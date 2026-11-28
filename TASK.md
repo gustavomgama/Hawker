@@ -25,6 +25,7 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 - [x] The layout declares the page language: `<html lang="<%= I18n.locale %>">`, test
 - [x] The customer stall flip is spoken to assistive tech: `home/index` wraps the `#stall` broadcast target in a stable `aria-live="polite"` div, so a hawker going online or offline announces instead of silently replacing an unmonitored node, test
 - [x] The hawker workspace announces the same way: `hawkers/show` wraps the `#workspace` target in a stable `aria-live="polite"` div and the counts paragraph stops carrying the attribute it could never fire, test
+- [x] A hawker screen left open on a second device keeps up when the day starts or ends elsewhere: `hawkers/_screen` carries `id="screen"` and `HawkerProfile` broadcasts a replace of it to `hawker_screen` on an availability change, so a tab never offers voided stops that answer `409`, test
 
 ## Blocked
 

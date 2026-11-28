@@ -77,6 +77,16 @@ class HawkerProfileTest < ActiveSupport::TestCase
     end
   end
 
+  test "going offline broadcasts the hawker screen so a tab open elsewhere stops offering voided stops" do
+    profile.go_online!
+
+    stream = capture_turbo_stream_broadcasts("hawker_screen") { profile.go_offline! }
+
+    assert_equal 1, stream.size
+    assert_equal "replace", stream.first["action"]
+    assert_equal "screen", stream.first["target"]
+  end
+
   test "going offline discards every recorded position" do
     profile.go_online!
     Position.create!(latitude: 1, longitude: 2)
