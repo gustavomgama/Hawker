@@ -49,11 +49,14 @@ Production seeds only the profile record and stays offline.
 Start `ruby bin/dev` with `HAWKER_USERNAME` and `HAWKER_PASSWORD` exported, then:
 
 1. Open `/`. The hawker is working, `Last seen at` is recent, and the request form
-   is there. Ask for a stop with any name and address.
+   is there. Ask for a stop with any name and address. `/` now starts with a card
+   naming that address and its state: waiting for the hawker to accept.
 2. Open `/hawker` with basic auth. The request is listed under the counts with
    **Accept** and **Decline**.
-3. Accept it — the stop moves onto the route with the next position number. Arrive
-   it, then Fulfil it — it leaves the route.
+3. Accept it — the stop moves onto the route with the next position number, and the
+   card on `/` says you are next or how many stops are ahead, without a reload.
+   Arrive it — the card says the hawker is at your address. Fulfil it — the card
+   says done. Declining says so on the card instead.
 4. Decline a request — it leaves the list.
 5. Pause — `/` still says working and keeps `Last seen at`. While the hawker page is
    open and broadcasting it posts its own position from the browser (allow location
@@ -92,7 +95,7 @@ connection that way.
 
 | Path | Who | Notes |
 | --- | --- | --- |
-| `/` | customers | "Your hawker is working" or "not working", the request form, and `Last seen at HH:MM` |
+| `/` | customers | "Your hawker is working" or "not working", the request form, `Last seen at HH:MM`, and above them the state of the stop this browser asked for |
 | `/hawker` | the hawker | availability and broadcast toggles, requested stops, the route |
 | `/up` | load balancer | boots the app and returns 200 |
 

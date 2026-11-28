@@ -1,6 +1,33 @@
 require "test_helper"
+require "turbo/broadcastable/test_helper"
 
 class StopTest < ActiveSupport::TestCase
+  include Turbo::Broadcastable::TestHelper
+
+  test "broadcasts the customer's card when the stop changes" do
+    profile.go_online!
+    stop = Stop.request!(customer_name: "Ana", address: "Rua A 10")
+
+    stream = capture_turbo_stream_broadcasts("stop_#{stop.id}") { stop.accept! }
+
+    assert_equal 1, stream.size
+    assert_equal "replace", stream.first["action"]
+    assert_equal "stop-card", stream.first["target"]
+  end
+
+  test "rebroadcasts the route's cards because a fulfilment moves the stops ahead" do
+    profile.go_online!
+    ahead = Stop.request!(customer_name: "Bia", address: "Rua B 20")
+    mine = Stop.request!(customer_name: "Ana", address: "Rua A 10")
+    ahead.accept!
+    mine.accept!
+    ahead.arrive!
+
+    assert_turbo_stream_broadcasts "stop_#{mine.id}" do
+      ahead.fulfill!
+    end
+  end
+
   test "cannot request a stop while the hawker is offline" do
     assert_raises(Stop::Unavailable) do
       Stop.request!(customer_name: "Ana", address: "Rua A 10")

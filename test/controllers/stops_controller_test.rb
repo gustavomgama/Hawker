@@ -16,7 +16,7 @@ class StopsControllerTest < ActionDispatch::IntegrationTest
 
     follow_redirect!
     assert_select "form.ask"
-    assert_select "p.notice", "Your request is with the hawker."
+    assert_select "#stop-card", text: /Rua A 10/
   end
 
   test "the request form is absent while the hawker is not working" do

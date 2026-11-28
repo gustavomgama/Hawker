@@ -305,3 +305,29 @@ body {
   font-size: 0.8rem;
   color: rgb(239 231 214 / 62%);
 }
+
+.stop-card {
+  box-sizing: border-box;
+  padding: clamp(1rem, 4vw, 1.5rem) clamp(1.5rem, 6vw, 4.5rem);
+  border-bottom: 1px solid rgb(239 231 214 / 15%);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+.stop-card p {
+  margin: 0;
+}
+
+.stop-label {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(239 231 214 / 55%);
+}
+
+.stop-address {
+  font-size: 1.05rem;
+}
+
+.stop-state {
+  color: var(--lamp);
+}

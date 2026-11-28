@@ -61,6 +61,8 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 
 - [x] Post the hawker's position from the screen that has it: nothing in the app ever called `POST /positions`, so the customer's map could only move if a hand-written `curl` sent a ping, which no phone does; `main#screen` now carries `data-controller="position"` while broadcasting and `position_controller.js` reports `navigator.geolocation.watchPosition` fixes with the page's CSRF token, so the controller leaves the page on a pause and no exemption is needed on the endpoint, test
 
+- [x] Tell the customer what happened to their own stop: the request left a flash and then nothing, so whether the hawker accepted, declined, arrived or closed for the day was invisible unless the customer read it off the map; `StopsController#create` now remembers the stop in `cookies.signed[:stop_id]`, `/` renders `#stop-card` from `home/_stop` with that stop's state, and `Stop#broadcast_changes` replaces the card on `stop_<id>` after any status change — re-broadcasting the rest of the route's cards too, because a fulfilment moves the count for everyone behind it — while the answer is a stop count and never an ETA in minutes, because decision 2 in `docs/product-idea.md` stands and an ETA needs an average speed nobody measured, tests
+
 ## Blocked
 
 * Decided (user): HTTP basic from `HAWKER_USERNAME`/`HAWKER_PASSWORD` **stays**. A password login with `has_secure_password` and a session does not replace it, so that item is dropped from the backlog. Recorded in `AGENTS.md` §12.

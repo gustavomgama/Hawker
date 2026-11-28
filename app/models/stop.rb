@@ -16,7 +16,7 @@ class Stop < ApplicationRecord
   scope :requested, -> { where(status: "requested") }
   scope :on_route, -> { where(status: ON_ROUTE).order(:sequence) }
 
-  after_commit :broadcast_workspace, if: -> { previously_new_record? || saved_change_to_status? }
+  after_commit :broadcast_changes, if: -> { previously_new_record? || saved_change_to_status? }
 
   def self.workspace_locals
     { requests: requested.includes(:customer).order(:created_at), route: on_route.includes(:customer), last_position: HawkerProfile.instance.last_position }
@@ -64,6 +64,16 @@ class Stop < ApplicationRecord
   def drop!
     ensure_status!(*ON_ROUTE)
     update!(status: "dropped", sequence: nil)
+  end
+
+  def stops_ahead
+    return 0 if sequence.nil?
+
+    Stop.on_route.where("sequence < ?", sequence).count
+  end
+
+  def broadcast_stop_card
+    broadcast_replace_to "stop_#{id}", target: "stop-card", partial: "home/stop", locals: { stop: self }
   end
 
   private
@@ -117,6 +127,12 @@ class Stop < ApplicationRecord
     return if latitude.nil? == longitude.nil?
 
     errors.add(:base, "a stop needs both coordinates or neither")
+  end
+
+  def broadcast_changes
+    broadcast_stop_card
+    Stop.on_route.where.not(id: id).each(&:broadcast_stop_card)
+    broadcast_workspace
   end
 
   def broadcast_workspace

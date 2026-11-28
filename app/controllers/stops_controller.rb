@@ -4,14 +4,15 @@ class StopsController < ApplicationController
   def create
     attributes = params.require(:stop).permit(:customer_name, :address, :latitude, :longitude)
 
-    Stop.request!(
+    stop = Stop.request!(
       customer_name: attributes[:customer_name],
       address: attributes[:address],
       latitude: attributes[:latitude],
       longitude: attributes[:longitude]
     )
+    cookies.signed[:stop_id] = stop.id
 
-    redirect_to root_path, notice: "Your request is with the hawker."
+    redirect_to root_path
   rescue Stop::Unavailable
     redirect_to root_path, alert: "Your hawker is not working, so nothing was sent."
   rescue ActiveRecord::RecordInvalid

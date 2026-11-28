@@ -83,6 +83,61 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "#map-canvas", count: 0
   end
 
+  test "shows the state of the stop this browser asked for" do
+    profile.go_online!
+
+    post stops_path, params: { stop: { customer_name: "Ana", address: "Rua A 10" } }
+    follow_redirect!
+
+    assert_select "#stop-card", text: /Rua A 10/
+    assert_select "#stop-card", text: /Waiting for the hawker to accept/
+  end
+
+  test "counts the stops ahead once the hawker accepts" do
+    profile.go_online!
+    post stops_path, params: { stop: { customer_name: "Ana", address: "Rua A 10" } }
+    mine = Stop.last
+    other = Stop.request!(customer_name: "Bia", address: "Rua B 20")
+    other.accept!
+    mine.accept!
+
+    get "/"
+
+    assert_select "#stop-card", text: /1 stop ahead/
+  end
+
+  test "says the hawker is at the address once it arrives" do
+    profile.go_online!
+    post stops_path, params: { stop: { customer_name: "Ana", address: "Rua A 10" } }
+    stop = Stop.last
+    stop.accept!
+    stop.arrive!
+
+    get "/"
+
+    assert_select "#stop-card", text: /at your address/
+  end
+
+  test "closes the card when the hawker stops working" do
+    profile.go_online!
+    post stops_path, params: { stop: { customer_name: "Ana", address: "Rua A 10" } }
+
+    profile.go_offline!
+    get "/"
+
+    assert_select "#stop-card", text: /Rua A 10/
+    assert_select "#stop-card", text: /closed/
+    assert_select "#stop-card", text: /Waiting/, count: 0
+  end
+
+  test "shows no card to a browser that never asked" do
+    profile.go_online!
+
+    get "/"
+
+    assert_select "#stop-card", count: 0
+  end
+
   test "says nothing about position while offline" do
     Position.create!(latitude: -25.4284, longitude: -49.2733)
 
