@@ -4,6 +4,7 @@ class HawkerProfile < ApplicationRecord
   after_update_commit :prune_positions, if: -> { saved_change_to_availability? && !working? }
 
   validates :availability, inclusion: { in: %w[online offline] }
+  validate :broadcasting_requires_working
 
   def self.instance
     find_or_create_by!(id: 1)
@@ -38,6 +39,12 @@ class HawkerProfile < ApplicationRecord
   end
 
   private
+
+  def broadcasting_requires_working
+    return unless broadcasting?
+
+    errors.add(:broadcasting, "cannot be on while the hawker is offline") unless working?
+  end
 
   def broadcast_stall
     broadcast_replace_to "hawker_profile", target: "stall", partial: "home/stall", locals: { profile: self, last_position: last_position }

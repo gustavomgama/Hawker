@@ -22,6 +22,19 @@ class HawkerProfileTest < ActiveSupport::TestCase
     assert_not profile.update(availability: "busy")
   end
 
+  test "the model refuses broadcasting while offline" do
+    assert_not profile.update(broadcasting: true)
+    assert_not profile.reload.broadcasting?
+  end
+
+  test "the database refuses broadcasting while offline" do
+    assert_raises(ActiveRecord::StatementInvalid) do
+      ActiveRecord::Base.transaction(requires_new: true) { profile.update_columns(broadcasting: true) }
+    end
+
+    assert_not profile.reload.broadcasting?
+  end
+
   test "going online starts broadcasting" do
     profile.go_online!
 

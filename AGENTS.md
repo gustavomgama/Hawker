@@ -63,7 +63,7 @@ Run in this order; cheapest first. Each is expected to pass with the stated outp
 | `ruby bin/rails zeitwerk:check` | autoloading/eager-load integrity, catches misplaced or misnamed files | `All is good!` |
 | `ruby bin/rails db:test:prepare`, `ruby bin/rails db:migrate`, then `git diff --exit-code -- db/schema.rb` | `db/schema.rb` is what `db/migrate` produces; a migration without its schema update fails here | empty diff, exit `0` |
 | `ruby bin/rubocop` | omakase style | `52 files inspected, no offenses detected` (count grows) |
-| `ruby bin/rails test` | domain rules and state transitions | `76 runs, 271 assertions, 0 failures` (counts grow) |
+| `ruby bin/rails test` | domain rules and state transitions | `78 runs, 275 assertions, 0 failures` (counts grow) |
 | `ruby bin/brakeman --no-pager` | security static analysis | `No warnings found`, exit `0` |
 | `ruby bin/bundler-audit check --update` | CVEs against `Gemfile.lock` via ruby-advisory-db | `No vulnerabilities found` |
 | `ruby bin/importmap audit` | vulnerable pinned JS packages | `No vulnerable packages found` |
@@ -151,6 +151,7 @@ with a process manager instead of bolting onto the current script.
 - Seeds must be idempotent: `find_or_create_by!` / `upsert_all`, never bare `create!` that explodes on rerun.
 - `db/queue_schema.rb` and `db/cable_schema.rb` are the Solid schemas; `db:prepare` loads each into its own production database (`hawker_production_queue`, `hawker_production_cable`, `migrations_paths` already in `database.yml`). Change them with a migration in `db/queue_migrate`/`db/cable_migrate`, not by editing the schema file.
 - `positions` is append-only: `latitude`/`longitude` decimals with the range enforced in the model and by a check constraint, `created_at` is the recorded time and is indexed. `PrunePositionsJob` deletes every row and is enqueued by `HawkerProfile`'s `after_update_commit` when availability leaves `online` — retention is exactly "until the hawker goes offline".
+- `broadcasting` cannot be on while the hawker is offline: `HawkerProfile` validates it and `hawker_profiles` carries the matching check constraint (`broadcasting = false OR availability = 'online'`), so a hand-written value cannot make `PositionsController` accept pings for a hawker the customer screen says is not working. Pausing still leaves `availability` at `online`, which is why the two columns stay separate.
 - `strong_migrations` is installed and guards `db:migrate` in every environment: it raises on operations that lock a table or rewrite it unsafely. Never disable it to push a migration through — split the migration instead.
 
 ---

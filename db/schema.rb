@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_211100) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_212100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -29,6 +29,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_211100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.check_constraint "availability::text = 'online'::text OR availability::text = 'offline'::text", name: "hawker_profiles_availability_check"
+    t.check_constraint "broadcasting = false OR availability::text = 'online'::text", name: "hawker_profiles_broadcasting_check"
   end
 
   create_table "positions", force: :cascade do |t|

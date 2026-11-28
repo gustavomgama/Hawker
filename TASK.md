@@ -39,6 +39,8 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 - [x] Make the schema dump stable: the state constraints and the route-sequence partial index stated their value sets with `IN (...)`, which PostgreSQL dumps as an `ARRAY[...]::text[]` that stores differently when re-executed, so `bin/ci` diffed its own schema dump against itself; rewriting the three predicates as plain `col = 'a' OR col = 'b'` comparisons makes `db/schema.rb` a fixed point, with the trap documented in `AGENTS.md` A§17
 - [x] Make the workspace's customer read loud: `AGENTS.md` §15 asked for `strict_loading` on hot associations and `Stop#customer` was never marked, so a view that forgot `includes(:customer)` added a query per row silently; a lazy `stop.customer` now raises, the one test that read it lazily preloads, test
 
+- [x] Make broadcasting impossible while offline: `hawker_profiles.broadcasting` could be hand-set to `true` with `availability = 'offline'`, a state no intent method produces but the database allowed, and `PositionsController` answers `204` on `broadcasting?` alone, so such a row accepted position pings for a hawker the customer screen called not working; `HawkerProfile` now validates the pair and the table carries the matching check constraint, added `validate: false` and validated by its own follow-up migration
+
 ## Blocked
 
 * Decided (user): HTTP basic from `HAWKER_USERNAME`/`HAWKER_PASSWORD` **stays**. A password login with `has_secure_password` and a session does not replace it, so that item is dropped from the backlog. Recorded in `AGENTS.md` §12.
