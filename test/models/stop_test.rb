@@ -77,6 +77,17 @@ class StopTest < ActiveSupport::TestCase
     assert_not_nil stop.arrived_at
   end
 
+  test "two stops on the route cannot share a sequence" do
+    profile.go_online!
+    first = Stop.request!(customer_name: "Ana", address: "Rua A 10")
+    first.accept!
+    second = Stop.request!(customer_name: "Bia", address: "Rua B 20")
+
+    assert_raises(ActiveRecord::RecordNotUnique) do
+      second.update_columns(status: "accepted", sequence: first.reload.sequence)
+    end
+  end
+
   test "a customer is reused by phone" do
     profile.go_online!
 

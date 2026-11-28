@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_041500) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_042000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -49,6 +49,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_041500) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["customer_id"], name: "index_stops_on_customer_id"
+    t.index ["sequence"], name: "index_stops_on_sequence", unique: true, where: "((status)::text = ANY (ARRAY[('accepted'::character varying)::text, ('arrived'::character varying)::text]))"
     t.index ["status", "sequence"], name: "index_stops_on_status_and_sequence"
     t.index ["status"], name: "index_stops_on_status"
   end
