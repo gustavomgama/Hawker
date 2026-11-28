@@ -16,6 +16,7 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 - [x] `positions` table and an endpoint for the hawker app to post a position, pruned by a job, test
 - [x] Customer sees the hawker's last known position and when it was recorded, test
 - [x] A request reaches an open hawker screen without a reload: `Stop` broadcasts `#workspace` to `hawker_workspace`, test
+- [x] Keep the expected test output in `AGENTS.md` §4 true: it quoted `55 runs, 202 assertions` while the suite ran `58 runs, 212 assertions`
 
 ## Blocked
 
