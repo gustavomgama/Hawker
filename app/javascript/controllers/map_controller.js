@@ -30,6 +30,11 @@ export default class extends Controller {
   disconnect() {
     this.observer?.disconnect()
     this.map?.remove()
+
+    if (this.pick) {
+      this.input("latitude").value = ""
+      this.input("longitude").value = ""
+    }
   }
 
   follow() {

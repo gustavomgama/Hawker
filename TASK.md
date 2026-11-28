@@ -77,6 +77,8 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 
 - [x] Keep a broadcast target alive across its own replaces: the `#stop-card` and `#workspace` ids sat on a wrapper the stream replaced, so the first replace deleted the target and every later answer landed nowhere on an open page; both ids now sit on the partial root (`home/_stop`, `hawkers/_workspace`), and a test per target fails if a wrapper comes back, tests
 
+- [x] Do not let a customer submit a pin they cannot see: the map and its hint are replaced by a pause, but the hidden `stop[latitude]`/`stop[longitude]` fields live in the form and kept the coordinates, so a page that had lost its map still sent the hawker to a marked point with no marker on screen; `map_controller.js#disconnect` now clears both fields when it drew a pick, so a pause drops the pin with the map and a resume starts empty, while a half-typed address still survives
+
 ## Blocked
 
 * Decided (user): HTTP basic from `HAWKER_USERNAME`/`HAWKER_PASSWORD` **stays**. A password login with `has_secure_password` and a session does not replace it, so that item is dropped from the backlog. Recorded in `AGENTS.md` §12.
