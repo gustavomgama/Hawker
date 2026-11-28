@@ -88,6 +88,19 @@ class StopTest < ActiveSupport::TestCase
     end
   end
 
+  test "the workspace reads every requested customer without a query per stop" do
+    profile.go_online!
+    3.times { |i| Stop.request!(customer_name: "Ana #{i}", address: "Rua #{i}") }
+
+    ActiveRecord::Base.uncached do
+      queries = Prosopite.n_plus_one_queries do
+        Stop.workspace_locals[:requests].each { |stop| stop.customer.name }
+      end
+
+      assert_empty queries
+    end
+  end
+
   test "a customer is reused by phone" do
     profile.go_online!
 

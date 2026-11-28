@@ -63,7 +63,7 @@ Run in this order; cheapest first. Each is expected to pass with the stated outp
 | `ruby bin/rails zeitwerk:check` | autoloading/eager-load integrity, catches misplaced or misnamed files | `All is good!` |
 | `ruby bin/rails db:test:prepare`, `ruby bin/rails db:migrate`, then `git diff --exit-code -- db/schema.rb` | `db/schema.rb` is what `db/migrate` produces; a migration without its schema update fails here | empty diff, exit `0` |
 | `ruby bin/rubocop` | omakase style | `44 files inspected, no offenses detected` (count grows) |
-| `ruby bin/rails test` | domain rules and state transitions | `59 runs, 213 assertions, 0 failures` (counts grow) |
+| `ruby bin/rails test` | domain rules and state transitions | `60 runs, 215 assertions, 0 failures` (counts grow) |
 | `ruby bin/brakeman --no-pager` | security static analysis | `No warnings found`, exit `0` |
 | `ruby bin/bundler-audit check --update` | CVEs against `Gemfile.lock` via ruby-advisory-db | `No vulnerabilities found` |
 | `ruby bin/importmap audit` | vulnerable pinned JS packages | `No vulnerable packages found` |
@@ -281,7 +281,7 @@ inside the gate. Transactional tests, no fixtures yet: each test builds what it 
 ## 15. Performance
 
 - Fix N+1 with `includes`/`preload`/`eager_load` before touching anything else; `verbose_query_logs` and query log tags are already on in development.
-- `prosopite` is wired into development (`config/initializers/prosopite.rb`): it appends a page footer listing detected N+1s and reports them for Turbo/XHR responses too. It raises in the test environment. A footer warning is a bug, not noise.
+- `prosopite` is wired into development (`config/initializers/prosopite.rb`): it appends a page footer listing detected N+1s and reports them for Turbo/XHR responses too. It raises in the test environment, but only inside a scan — nothing scans by default, and the test query cache marks every repeated query `cached`, which Prosopite skips. Guard a hot read with `ActiveRecord::Base.uncached { Prosopite.n_plus_one_queries { … } }` and assert the result is empty (`test/models/stop_test.rb`). A footer warning is a bug, not noise.
 - Add `strict_loading` on hot associations to keep regressions loud.
 - Index first, cache second, denormalize third. Never cache to hide a missing index.
 - `find_each` for batches, `pluck` instead of `map` on a column, `select` only needed columns on wide tables.
