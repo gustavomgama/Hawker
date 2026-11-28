@@ -60,7 +60,11 @@ class Stop < ApplicationRecord
 
   def fulfill!
     ensure_status!("arrived")
-    update!(status: "fulfilled")
+
+    transaction do
+      update!(status: "fulfilled")
+      renumber(Stop.on_route.to_a)
+    end
   end
 
   def void!
@@ -70,7 +74,11 @@ class Stop < ApplicationRecord
 
   def drop!
     ensure_status!(*ON_ROUTE)
-    update!(status: "dropped", sequence: nil)
+
+    transaction do
+      update!(status: "dropped", sequence: nil)
+      renumber(Stop.on_route.to_a)
+    end
   end
 
   def stops_ahead
@@ -119,6 +127,10 @@ class Stop < ApplicationRecord
   def place_on_route!
     ordered = Stop.on_route.where.not(id: id).to_a
     ordered.insert(insertion_index(ordered), self)
+    renumber(ordered)
+  end
+
+  def renumber(ordered)
     ordered.each_with_index { |stop, index| stop.update_column(:sequence, -(index + 1)) }
     ordered.each_with_index { |stop, index| stop.update_column(:sequence, index + 1) }
   end

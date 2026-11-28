@@ -202,6 +202,25 @@ class StopTest < ActiveSupport::TestCase
     assert_not_nil stop.arrived_at
   end
 
+  test "fulfilling a stop closes the gap in the route numbers" do
+    profile.go_online!
+    first, = %w[A B C].map { |name| Stop.request!(customer_name: "Ana #{name}", address: "Rua #{name}").tap(&:accept!) }
+
+    first.arrive!
+    first.fulfill!
+
+    assert_equal [ 1, 2 ], Stop.on_route.pluck(:sequence)
+  end
+
+  test "dropping a stop closes the gap in the route numbers" do
+    profile.go_online!
+    stops = %w[A B C].map { |name| Stop.request!(customer_name: "Ana #{name}", address: "Rua #{name}").tap(&:accept!) }
+
+    stops[1].drop!
+
+    assert_equal [ 1, 2 ], Stop.on_route.pluck(:sequence)
+  end
+
   test "two stops on the route cannot share a sequence" do
     profile.go_online!
     first = Stop.request!(customer_name: "Ana", address: "Rua A 10")

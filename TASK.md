@@ -83,6 +83,8 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 
 - [x] Number the route dots the way the list numbers the stops: the map drew every accepted stop as the same bone circle, so the hawker had to match a dot to a row by eye and a stop reached out of order was guesswork; each dot is now an `L.divIcon` carrying the stop's `sequence`, fed by a new `data-route-map-numbers-value` built from `pinned_route.map(&:sequence)` rather than the loop index, so an unpinned stop in the middle cannot shift the numbers off the list — proven by a test that accepts an unpinned stop first and asserts the one dot says `2`, and in the browser where a live `#workspace` replace after a third accept moved map and list to `1`, `2`, `3` together, tests
 
+- [x] Close the hole a finished stop leaves in the route numbers: only `accept!` renumbered the route, so arriving and fulfilling the first of three stops left the remaining rows and dots labelled `2` and `3` while the screen said "2 on the route", and dropping a middle stop renumbered nothing at all; the two-phase renumber `accept!` already did is now a private `renumber(ordered)` that `fulfill!` and `drop!` also run inside their transaction, so the numbers a hawker reads stay `1..n` the moment the route shrinks, tests
+
 ## Blocked
 
 * Decided (user): HTTP basic from `HAWKER_USERNAME`/`HAWKER_PASSWORD` **stays**. A password login with `has_secure_password` and a session does not replace it, so that item is dropped from the backlog. Recorded in `AGENTS.md` §12.
