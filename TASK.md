@@ -48,6 +48,7 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 
 - [x] Enforce the comment rule where hard rule 1 says it applies: the guard test only scanned `app/`, so a comment in `config/routes.rb`, `config/importmap.rb`, `config/ci.rb` or `db/migrate` passed the gate while the law forbade it; it now scans all four (a probe comment in `config/importmap.rb` fails it), and `Dockerfile` moved to rule 1's exemptions because it is the `rails new` scaffold whose dead Node/yarn block cannot be verified while `docker` here is a hanging shim, recorded in 16
 - [x] Keep a resumed hawker's pings: `PrunePositionsJob` called `Position.delete_all`, so a prune still sitting in the queue when the hawker went back online wiped every ping recorded since and the customer's "Last seen at" line vanished under a hawker who was broadcasting; the job now carries the timestamp it was enqueued with and deletes only the positions recorded up to it, test (mutating the job back to `delete_all` fails it)
+- [x] Move the sample data to Curitiba: the dev seed dataset named São Paulo streets with DDD 11 phones and three São Paulo points, and the tests carried either São Paulo literals or arbitrary `(1, 2)` pings, so the seeds now use Curitiba addresses, DDD 41 numbers and centre coordinates and every test position is a real Curitiba point
 
 ## Blocked
 

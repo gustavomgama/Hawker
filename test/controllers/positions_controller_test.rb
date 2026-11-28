@@ -5,20 +5,20 @@ class PositionsControllerTest < ActionDispatch::IntegrationTest
     profile.go_online!
 
     assert_difference -> { Position.count }, 1 do
-      post positions_path, params: { position: { latitude: -23.550520, longitude: -46.633308 } }, headers: hawker_auth
+      post positions_path, params: { position: { latitude: -25.4284, longitude: -49.2733 } }, headers: hawker_auth
     end
 
     assert_response :no_content
     position = Position.last
-    assert_equal(-23.55052, position.latitude.to_f)
-    assert_equal(-46.633308, position.longitude.to_f)
+    assert_equal(-25.4284, position.latitude.to_f)
+    assert_equal(-49.2733, position.longitude.to_f)
   end
 
   test "a position needs the hawker credentials" do
     profile.go_online!
 
     assert_no_difference -> { Position.count } do
-      post positions_path, params: { position: { latitude: 1, longitude: 2 } }
+      post positions_path, params: { position: { latitude: -25.4284, longitude: -49.2733 } }
     end
 
     assert_response :unauthorized
@@ -29,7 +29,7 @@ class PositionsControllerTest < ActionDispatch::IntegrationTest
     profile.pause!
 
     assert_no_difference -> { Position.count } do
-      post positions_path, params: { position: { latitude: 1, longitude: 2 } }, headers: hawker_auth
+      post positions_path, params: { position: { latitude: -25.4284, longitude: -49.2733 } }, headers: hawker_auth
     end
 
     assert_response 409
@@ -39,7 +39,7 @@ class PositionsControllerTest < ActionDispatch::IntegrationTest
     profile.go_online!
 
     assert_no_difference -> { Position.count } do
-      post positions_path, params: { position: { latitude: 200, longitude: 2 } }, headers: hawker_auth
+      post positions_path, params: { position: { latitude: 200, longitude: -49.2733 } }, headers: hawker_auth
     end
 
     assert_response 422

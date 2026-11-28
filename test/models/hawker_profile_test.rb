@@ -121,7 +121,7 @@ class HawkerProfileTest < ActiveSupport::TestCase
 
   test "going offline discards every recorded position" do
     profile.go_online!
-    Position.create!(latitude: 1, longitude: 2)
+    Position.create!(latitude: -25.4284, longitude: -49.2733)
 
     assert_enqueued_jobs 1, only: PrunePositionsJob do
       profile.go_offline!

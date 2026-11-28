@@ -37,7 +37,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
 
   test "shows when the position was last recorded" do
     profile.go_online!
-    Position.create!(latitude: 1, longitude: 2, created_at: Time.utc(2026, 11, 28, 14, 3))
+    Position.create!(latitude: -25.4284, longitude: -49.2733, created_at: Time.utc(2026, 11, 28, 14, 3))
 
     get "/"
 
@@ -46,7 +46,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
 
   test "shows the last recorded position while paused" do
     profile.go_online!
-    Position.create!(latitude: 1, longitude: 2, created_at: Time.utc(2026, 11, 28, 14, 3))
+    Position.create!(latitude: -25.4284, longitude: -49.2733, created_at: Time.utc(2026, 11, 28, 14, 3))
     profile.pause!
 
     get "/"
@@ -55,7 +55,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "says nothing about position while offline" do
-    Position.create!(latitude: 1, longitude: 2)
+    Position.create!(latitude: -25.4284, longitude: -49.2733)
 
     get "/"
 
