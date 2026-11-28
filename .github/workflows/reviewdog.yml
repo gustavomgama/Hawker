@@ -1,10 +1,12 @@
 name: Reviewdog
 
 on:
+  push:
   pull_request:
 
 permissions:
   contents: read
+  checks: write
   pull-requests: write
 
 concurrency:
@@ -28,10 +30,10 @@ jobs:
           ruby-version: .ruby-version
           bundler-cache: true
 
-      - name: Report rubocop offenses on the diff
+      - name: Report rubocop offenses
         uses: reviewdog/action-rubocop@v2
         with:
-          reporter: github-pr-review
+          reporter: ${{ github.event_name == 'pull_request' && 'github-pr-review' || 'github-pr-check' }}
           level: info
           fail_level: none
           filter_mode: added

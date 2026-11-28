@@ -3,9 +3,9 @@
 ## Goal
 
 Two bots that act on pull requests without becoming a second gate: Reviewdog
-posts RuboCop offenses inline on the diff, and self-hosted Renovate keeps
-`Gemfile.lock` and the workflow actions current. `ruby bin/ci` stays the only
-thing that can fail a merge.
+posts RuboCop offenses on the diff and on every pushed commit, and self-hosted
+Renovate keeps `Gemfile.lock` and the workflow actions current. `ruby bin/ci`
+stays the only thing that can fail a merge.
 
 ## Non-goals
 
@@ -30,8 +30,9 @@ ruby bin/rubocop                                            # 43 files, no offen
 
 ## Files expected to change
 
-- `.github/workflows/reviewdog.yml` — new; `pull_request` only, reports via
-  `github-pr-review`, never fails the run.
+- `.github/workflows/reviewdog.yml` — new; runs on `push` and `pull_request`,
+  reports through `github-pr-review` on a pull request and `github-pr-check` on
+  a push, never fails the run.
 - `.github/workflows/renovate.yml` — new; weekly schedule, `RENOVATE_TOKEN`.
 - `renovate.json` — new; repo-level config, bundler and github-actions managers.
 - `.github/workflows/ci.yml` — drop the two placeholder steps that ran Reviewdog
@@ -41,13 +42,16 @@ ruby bin/rubocop                                            # 43 files, no offen
 
 ## Impact
 
-- `pull_request` events now run two extra jobs. Both are independent of `bin/ci`.
+- `push` and `pull_request` events now run two extra jobs. Both are independent
+  of `bin/ci`. A pull request from a branch in this repository fires the push
+  job too, so it runs twice.
 - Renovate needs a repository secret `RENOVATE_TOKEN`: a classic PAT with `repo`
   and `workflow` scope, because the `github-actions` manager rewrites files under
   `.github/workflows`. Without it the scheduled job fails and opens no PRs.
 - Removing Dependabot means no dependency PRs until that secret exists.
-- Reviewdog needs `pull-requests: write` for the `GITHUB_TOKEN`; fork PRs get a
-  read-only token, so inline comments appear on branches in this repository only.
+- Reviewdog needs `pull-requests: write` for inline comments and `checks: write`
+  for the commit check run. A fork PR gets a read-only token and the reviewer
+  step fails; nothing is annotated.
 - Nothing at runtime changes: no migration, no deploy, no route.
 
 ## Risks
