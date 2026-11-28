@@ -31,6 +31,8 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 - [x] The route shows what each stop is for: accepted rows carry the customer's name and items, not just the address, so the hawker knows what to bring on arrival; `workspace_locals` preloads both lists' customers, test
 - [x] Make the `POST /positions` instructions followable: `README` "Try it" step 5 claimed a bare `curl` answers `409`/`204`, but request forgery protection answers `422` to any caller without the page's CSRF token, and `AGENTS.md` §8 now states that instead
 
+- [x] Guard the paused half of decision 5: a paused hawker still takes a request and keeps the accepted route, so pausing the map can never be mistaken for going offline, test
+
 ## Blocked
 
 * Decided (user): HTTP basic from `HAWKER_USERNAME`/`HAWKER_PASSWORD` **stays**. A password login with `has_secure_password` and a session does not replace it, so that item is dropped from the backlog. Recorded in `AGENTS.md` §12.

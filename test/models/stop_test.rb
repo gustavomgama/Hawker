@@ -9,6 +9,19 @@ class StopTest < ActiveSupport::TestCase
     assert_equal 0, Stop.count
   end
 
+  test "a paused hawker still takes requests and keeps the route" do
+    profile.go_online!
+    accepted = Stop.request!(customer_name: "Ana", address: "Rua A 10")
+    accepted.accept!
+    profile.pause!
+
+    requested = Stop.request!(customer_name: "Bruno", address: "Rua B 20")
+
+    assert_predicate requested, :persisted?
+    assert_equal "requested", requested.status
+    assert_equal [ accepted ], Stop.on_route.to_a
+  end
+
   test "a new request reaches the hawker workspace without a reload" do
     profile.go_online!
 
