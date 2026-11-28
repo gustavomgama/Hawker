@@ -45,12 +45,6 @@ jobs:
           ruby-version: .ruby-version
           bundler-cache: true
 
-      - name: Setup reviewdog
-        uses: reviewdog/action-setup@v1.5.0
-
-      - name: Renovate Bot GitHub Action
-        uses: renovatebot/github-action@v48.0.0
-
       - name: Run CI
         run: ruby bin/ci
 

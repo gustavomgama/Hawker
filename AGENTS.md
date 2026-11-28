@@ -33,7 +33,7 @@ tree wins: fix this file in the same change.
 | Jobs / cable | `solid_queue` and `solid_cable` wired for production (own `queue`/`cable` databases); `solid_cache` installed, unwired | `config/environments/production.rb`, `config/cable.yml`, `db/queue_schema.rb`, `db/cable_schema.rb` |
 | Deploy | Kamal + Docker multi-stage, non-root user, `/up` health check | `Dockerfile`, `config/routes.rb` |
 | Lint / security / audit | `rubocop-rails-omakase`, `brakeman`, `bundler-audit`, `i18n-tasks`, `rubycritic`, `strong_migrations`, `prosopite` | `Gemfile`, `config/ci.rb` |
-| CI | `bin/ci` locally and in GitHub Actions, 1 job, every branch, `postgres:16` service; Dependabot weekly | `.github/workflows/ci.yml`, `.github/dependabot.yml` |
+| CI | `bin/ci` locally and in GitHub Actions, 1 job, every branch, `postgres:16` service; Renovate weekly | `.github/workflows/ci.yml`, `.github/workflows/renovate.yml`, `renovate.json` |
 | Tests | Minitest, transactional, no fixtures yet | `test/` |
 | Agent config | `opencode.jsonc` (compaction), `.opencode/{agents,commands,plugins}` | repo root |
 
@@ -83,6 +83,9 @@ Notes:
 - `brakeman` prints `Process.fork is not supported by this Ruby` on Windows. It falls back to a serial scan. Harmless; exit code is still `0`.
 - CI runs the same command on Linux using `.ruby-version`. If CI fails and local does not, suspect a platform assumption (paths, `fork`, case sensitivity, `.exe` binstubs), not the code.
 - `.github/workflows/ci.yml` adds only setup and assertions around that one command: `permissions: contents: read`, `BUNDLE_FROZEN=true` (a `Gemfile` edit without its lockfile fails before any step runs), `concurrency` with `cancel-in-progress`, a 20-minute job timeout, checkout without persisted credentials, and a final `git diff --exit-code` proving no check modified a tracked file. Add no check there; add it to `config/ci.rb`.
+- Two bot workflows sit outside the gate and cannot gate a merge. `.github/workflows/reviewdog.yml` re-reports RuboCop offenses inline on a pull request with `reporter: github-pr-review`, `fail_level: none` (it never fails the run; `bin/ci` stays the gate) and `use_bundler: true` with `skip_install: true` so it uses the bundle from the `Gemfile.lock`. It runs on `pull_request` only, because reviewdog cannot post a review on `push`. It uses the job's own `GITHUB_TOKEN` (`pull-requests: write`); there is no reviewdog secret.
+- `.github/workflows/renovate.yml` runs self-hosted Renovate weekly and on `workflow_dispatch`, with `RENOVATE_REPOSITORIES` pinned to this repository and `renovate.json` read from the repo (no checkout step). Its `token` is the repository secret `RENOVATE_TOKEN`: a classic PAT with `repo` and `workflow` scope, because the `github-actions` manager rewrites workflow files. Without that secret the job fails and opens no PRs — nothing else breaks. Renovate also pins every `uses:` to a commit SHA via `helpers:pinGitHubActionDigests`, so do not hand-pin.
+- Dependabot is deliberately absent. `.github/dependabot.yml` was deleted when Renovate arrived; two bots open duplicate PRs for the same gem.
 - If a check cannot run (no database, wrong interpreter), say so explicitly. Never silently skip.
 
 ---
