@@ -40,6 +40,7 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 - [x] Make the workspace's customer read loud: `AGENTS.md` §15 asked for `strict_loading` on hot associations and `Stop#customer` was never marked, so a view that forgot `includes(:customer)` added a query per row silently; a lazy `stop.customer` now raises, the one test that read it lazily preloads, test
 
 - [x] Make broadcasting impossible while offline: `hawker_profiles.broadcasting` could be hand-set to `true` with `availability = 'offline'`, a state no intent method produces but the database allowed, and `PositionsController` answers `204` on `broadcasting?` alone, so such a row accepted position pings for a hawker the customer screen called not working; `HawkerProfile` now validates the pair and the table carries the matching check constraint, added `validate: false` and validated by its own follow-up migration
+- [x] Name the row a repeated button answers: the workspace rendered one `Accept`/`Decline` per request and one `Arrive`/`Fulfill` per route row with no accessible name, so a screen reader heard the same verb a dozen times with no way to tell the stops apart; each submit now carries an `aria-label` naming the stop's address, with tests for both lists
 
 ## Blocked
 

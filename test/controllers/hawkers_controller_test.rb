@@ -143,6 +143,31 @@ class HawkersControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "repeated request buttons say which stop they answer" do
+    profile.go_online!
+    ana = Stop.request!(customer_name: "Ana", address: "Rua A 10")
+    bo = Stop.request!(customer_name: "Bo", address: "Rua B 20")
+
+    get hawker_path, headers: hawker_auth
+
+    assert_select "#stop_#{ana.id} input[aria-label=?]", "Accept the request at Rua A 10"
+    assert_select "#stop_#{bo.id} input[aria-label=?]", "Decline the request at Rua B 20"
+  end
+
+  test "repeated route buttons say which stop they serve" do
+    profile.go_online!
+    ana = Stop.request!(customer_name: "Ana", address: "Rua A 10")
+    ana.accept!
+    bo = Stop.request!(customer_name: "Bo", address: "Rua B 20")
+    bo.accept!
+    bo.arrive!
+
+    get hawker_path, headers: hawker_auth
+
+    assert_select "#route_stop_#{ana.id} input[aria-label=?]", "Arrive at Rua A 10"
+    assert_select "#route_stop_#{bo.id} input[aria-label=?]", "Fulfill the stop at Rua B 20"
+  end
+
   test "an unknown state changes nothing" do
     profile.go_online!
 

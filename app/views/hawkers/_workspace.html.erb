@@ -9,11 +9,11 @@
         <div class="request-actions">
           <%= form_with url: stop_path(stop), method: :patch, class: "control" do |form| %>
             <%= form.hidden_field :state, value: "accepted" %>
-            <%= form.submit "Accept", class: "button" %>
+            <%= form.submit "Accept", class: "button", aria: { label: "Accept the request at #{stop.address}" } %>
           <% end %>
           <%= form_with url: stop_path(stop), method: :patch, class: "control" do |form| %>
             <%= form.hidden_field :state, value: "declined" %>
-            <%= form.submit "Decline", class: "button button--quiet" %>
+            <%= form.submit "Decline", class: "button button--quiet", aria: { label: "Decline the request at #{stop.address}" } %>
           <% end %>
         </div>
       </li>
@@ -31,7 +31,11 @@
           <p class="stop-detail"><%= [ stop.customer.name, stop.items ].compact_blank.join(" · ") %></p>
           <%= form_with url: stop_path(stop), method: :patch, class: "control" do |form| %>
             <%= form.hidden_field :state, value: stop.status == "arrived" ? "fulfilled" : "arrived" %>
-            <%= form.submit stop.status == "arrived" ? "Fulfill" : "Arrive", class: "button button--quiet" %>
+            <% if stop.status == "arrived" %>
+              <%= form.submit "Fulfill", class: "button button--quiet", aria: { label: "Fulfill the stop at #{stop.address}" } %>
+            <% else %>
+              <%= form.submit "Arrive", class: "button button--quiet", aria: { label: "Arrive at #{stop.address}" } %>
+            <% end %>
           <% end %>
         </div>
       </li>
