@@ -13,6 +13,12 @@ class Stop < ApplicationRecord
   scope :requested, -> { where(status: "requested") }
   scope :on_route, -> { where(status: ON_ROUTE).order(:sequence) }
 
+  after_create_commit :broadcast_workspace
+
+  def self.workspace_locals
+    { requests: requested.order(:created_at), route: on_route }
+  end
+
   def self.request!(customer_name:, address:, items: nil, customer_phone: nil)
     raise Unavailable, "the hawker is not working" unless HawkerProfile.instance.working?
 
@@ -70,6 +76,10 @@ class Stop < ApplicationRecord
   end
 
   private
+
+  def broadcast_workspace
+    broadcast_replace_to "hawker_workspace", target: "workspace", partial: "hawkers/workspace", locals: self.class.workspace_locals
+  end
 
   def ensure_status!(*allowed)
     return if allowed.include?(status)

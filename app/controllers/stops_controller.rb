@@ -31,7 +31,7 @@ class StopsController < ApplicationController
         render turbo_stream: turbo_stream.replace(
           "workspace",
           partial: "hawkers/workspace",
-          locals: { requests: Stop.requested.order(:created_at), route: Stop.on_route }
+          locals: Stop.workspace_locals
         )
       end
       format.html { redirect_to hawker_path }

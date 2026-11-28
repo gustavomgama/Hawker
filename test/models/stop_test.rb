@@ -9,6 +9,20 @@ class StopTest < ActiveSupport::TestCase
     assert_equal 0, Stop.count
   end
 
+  test "a new request reaches the hawker workspace without a reload" do
+    profile.go_online!
+
+    streams = capture_turbo_stream_broadcasts("hawker_workspace") do
+      Stop.request!(customer_name: "Ana", address: "Rua A 10")
+    end
+
+    assert_equal 1, streams.size
+    assert_equal "replace", streams.first["action"]
+    assert_equal "workspace", streams.first["target"]
+    assert_includes streams.first.at("template").inner_html, "Rua A 10"
+    assert_includes streams.first.at("template").inner_html, "1 waiting"
+  end
+
   test "accepting appends a stop to the route order" do
     profile.go_online!
 

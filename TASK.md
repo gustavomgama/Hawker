@@ -15,6 +15,7 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 - [x] Live availability: publish the profile state so the customer screen flips without a reload, test
 - [x] `positions` table and an endpoint for the hawker app to post a position, pruned by a job, test
 - [x] Customer sees the hawker's last known position and when it was recorded, test
+- [x] A request reaches an open hawker screen without a reload: `Stop` broadcasts `#workspace` to `hawker_workspace`, test
 
 ## Blocked
 

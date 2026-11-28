@@ -53,6 +53,7 @@ merchant**, not speed and not supply.
 | 10 | **Going offline drops accepted stops, without warning the hawker first.** The customer is shown **"The hawker stopped working"**. | No confirmation dialog, no "you have 2 stops" warning. The toggle is one press. The customer's state is honest instead of silent. |
 | 11 | **A paused hawker is shown as text, never a map.** The customer reads "Last seen at 14:03"; there is no pin, no greyed map. | One line of text instead of a mapping stack, and a stale position can never look live. The time is the honesty mechanism. |
 | 12 | **HTTP basic is the hawker's login, and customers have no identity.** | No password table, no session, no SMS. The one operator is authenticated by a shared credential; the name and address on a request are the customer's whole identity. |
+| 13 | **Items is not important** Hawker is online, customer pushes a button and the hawker sees it and the adds customer to the route. That is literally what the app is and nothing more than that.
 
 ---
 
@@ -258,6 +259,8 @@ Rails application with the first product slice in it:
 - The customer screen shows "Last seen at 14:03" from the newest position whenever the
   hawker is working, paused included; nothing is shown while offline.
 - HTTP basic is the hawker's login; customers still have no identity.
+- A request lands on an open hawker screen without a reload: `Stop` broadcasts the
+  workspace over Turbo Streams; there is still no push notification to the hawker.
 - Position pings are append-only and are pruned when the hawker goes offline.
 - `solid_queue` and `solid_cable` are wired for production on their own databases;
   `solid_cache` is installed and still unwired.

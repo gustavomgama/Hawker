@@ -10,8 +10,10 @@
   <% if @profile.working? %>
     <p class="desk-note">Stopping voids every request and drops accepted stops.</p>
 
+    <%= turbo_stream_from "hawker_workspace" %>
+
     <div id="workspace" class="workspace">
-      <%= render "workspace", requests: @requests, route: @route %>
+      <%= render partial: "workspace", locals: Stop.workspace_locals %>
     </div>
 
     <div class="desk-panel">

@@ -21,6 +21,20 @@ class HawkersControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name=?][value=?]", "state", "paused"
   end
 
+  test "the working screen listens for requests that arrive while it is open" do
+    profile.go_online!
+
+    get hawker_path, headers: hawker_auth
+
+    assert_select "turbo-cable-stream-source", count: 1
+  end
+
+  test "the idle screen does not listen for requests" do
+    get hawker_path, headers: hawker_auth
+
+    assert_select "turbo-cable-stream-source", count: 0
+  end
+
   test "going online from the screen starts working and broadcasting" do
     patch hawker_path, params: { state: "working" }, headers: hawker_auth
 
