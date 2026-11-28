@@ -54,7 +54,7 @@ export default class extends Controller {
     if (this.polyline) this.polyline.setLatLngs(route)
     else if (route.length > 1) this.polyline = this.L.polyline(route, LINE).addTo(this.map)
 
-    this.frame()
+    if (!this.view?.contains(this.here)) this.frame()
   }
 
   route() {
@@ -63,6 +63,7 @@ export default class extends Controller {
 
   frame() {
     this.map.fitBounds([ ...this.route(), ...this.requestsValue ], { padding: [ 24, 24 ], maxZoom: 15 })
+    this.view = this.map.getBounds()
   }
 
   mark(point) {
