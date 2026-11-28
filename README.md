@@ -108,7 +108,8 @@ ruby bin/ci
 ```
 
 That is the whole gate: autoloading, rubocop, the test suite, brakeman, gem and
-importmap audits, i18n, rubycritic. Expect `55 runs, 202 assertions` and exit `0`.
+importmap audits, i18n, rubycritic. It is green when it exits `0`; every step's
+expected output, test counts included, is listed in `AGENTS.md` §4.
 
 Single file, faster loop:
 
