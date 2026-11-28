@@ -26,6 +26,19 @@ class StopsControllerTest < ActionDispatch::IntegrationTest
     assert_select "form.ask", count: 0
   end
 
+  test "a request with a blank address is refused and records nothing" do
+    profile.go_online!
+
+    assert_no_difference [ -> { Stop.count }, -> { Customer.count } ] do
+      post stops_path, params: { stop: { customer_name: "Ana", address: " " } }
+    end
+
+    assert_redirected_to root_path
+
+    follow_redirect!
+    assert_select "p.alert", "Your request needs a name and an address."
+  end
+
   test "a request sent after the hawker stopped is refused and records nothing" do
     assert_no_difference [ -> { Stop.count }, -> { Customer.count } ] do
       post stops_path, params: { stop: { customer_name: "Ana", address: "Rua A 10" } }

@@ -20,6 +20,7 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 - [x] Correct `AGENTS.md` where it claimed `cssbundling-rails` was installed: it is absent from both `Gemfile` and `Gemfile.lock`, so the trap is "no CSS toolchain at all"
 - [x] Two stops on the route cannot share a `sequence`: a partial unique index over the accepted/arrived rows, so a race between accepts fails loudly instead of silently reordering the route, test
 - [x] The hawker workspace reads every requested customer in one query instead of one per stop, guarded by a Prosopite assertion that survives the test query cache
+- [x] A request with a blank name or address is refused with a customer-readable `alert` instead of the bare `422` Rails returns, and writes nothing, test
 
 ## Blocked
 

@@ -13,6 +13,8 @@ class StopsController < ApplicationController
     redirect_to root_path, notice: "Your request is with the hawker."
   rescue Stop::Unavailable
     redirect_to root_path, alert: "Your hawker is not working, so nothing was sent."
+  rescue ActiveRecord::RecordInvalid
+    redirect_to root_path, alert: "Your request needs a name and an address."
   end
 
   def update
