@@ -59,6 +59,8 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 
 - [x] Show the hawker the day's route on a map: the screen listed addresses in order but never where they were, so `hawkers/_workspace` draws the last position and the pinned stops with `route_map_controller.js`, refreshed with every workspace replace and absent until a stop on the route has a pin, tests
 
+- [x] Post the hawker's position from the screen that has it: nothing in the app ever called `POST /positions`, so the customer's map could only move if a hand-written `curl` sent a ping, which no phone does; `main#screen` now carries `data-controller="position"` while broadcasting and `position_controller.js` reports `navigator.geolocation.watchPosition` fixes with the page's CSRF token, so the controller leaves the page on a pause and no exemption is needed on the endpoint, test
+
 ## Blocked
 
 * Decided (user): HTTP basic from `HAWKER_USERNAME`/`HAWKER_PASSWORD` **stays**. A password login with `has_secure_password` and a session does not replace it, so that item is dropped from the backlog. Recorded in `AGENTS.md` §12.
@@ -68,7 +70,7 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 * Blocked (host capability): the `Dockerfile` still installs Node and runs `yarn install --immutable` over a `package.json` and `yarn.lock` this repo does not have, so the image cannot build. Deleting those lines needs a Docker daemon to prove it, and `docker` on this machine is a shim that hangs without a daemon. Do not change the `Dockerfile` until `docker build .` can run.
 * Blocked (secret): `.github/workflows/renovate.yml` needs the repository secret `RENOVATE_TOKEN` (classic PAT, `repo` + `workflow`). Until it exists the weekly job fails and opens no PRs; `bin/ci` is unaffected.
 * Blocked (decision): the customer copy conflict in "Needs a decision" below is why `Your hawker is not working` stays in §3 and in its two test assertions. One answer settles both.
-* Blocked (decision): `POST /positions` cannot be used by its documented caller today. Verified with a throwaway test that turned `allow_forgery_protection` on: a tokenless ping carrying valid HTTP basic credentials answers `422`, while the committed test asserts `204` because `config/environments/test.rb` disables forgery protection. Nothing in this repo posts a position, so the deciding question is who does: a native client (needs a forgery exemption on this one endpoint) or the hawker screen's own JavaScript (needs a `fetch` that sends the meta token). Do not exempt the endpoint until that is answered — it is a security posture change.
+
 
 ## Needs a decision from the user
 

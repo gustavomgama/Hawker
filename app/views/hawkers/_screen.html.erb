@@ -1,4 +1,4 @@
-<main id="screen" class="desk" data-state="<%= profile.working? ? "working" : "not-working" %>">
+<main id="screen" class="desk" data-state="<%= profile.working? ? "working" : "not-working" %>" data-controller="<%= "position" if profile.broadcasting? %>">
   <p class="lamp" aria-hidden="true"></p>
   <h1 class="desk-state"><%= profile.working? ? "You are working" : "You are not working" %></h1>
 

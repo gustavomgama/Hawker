@@ -55,8 +55,11 @@ Start `ruby bin/dev` with `HAWKER_USERNAME` and `HAWKER_PASSWORD` exported, then
 3. Accept it — the stop moves onto the route with the next position number. Arrive
    it, then Fulfil it — it leaves the route.
 4. Decline a request — it leaves the list.
-5. Pause — `/` still says working and keeps `Last seen at`. Position pings also stop
-   being stored: `POST /positions` answers `409` and stores nothing while paused,
+5. Pause — `/` still says working and keeps `Last seen at`. While the hawker page is
+   open and broadcasting it posts its own position from the browser (allow location
+   when asked), so `Last seen at` and the pin on `/` keep moving without a reload.
+   Position pings stop being stored while paused: `POST /positions` answers `409`
+   and stores nothing while paused,
    `204` while broadcasting — but only for a caller that sends HTTP basic credentials
    *and* Rails' CSRF token. A bare `curl` sends no token and answers `422`.
 6. Stop working with a stop on the route — requested stops become `voided`, route

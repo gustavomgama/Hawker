@@ -190,6 +190,20 @@ class HawkersControllerTest < ActionDispatch::IntegrationTest
     assert_select "#route_stop_#{bo.id} input[aria-label=?]", "Fulfill the stop at Rua B 20"
   end
 
+  test "the working screen reports its own position only while broadcasting" do
+    profile.go_online!
+
+    get hawker_path, headers: hawker_auth
+
+    assert_select "main[data-controller=position]"
+
+    profile.pause!
+
+    get hawker_path, headers: hawker_auth
+
+    assert_select "main[data-controller=position]", count: 0
+  end
+
   test "an unknown state changes nothing" do
     profile.go_online!
 
