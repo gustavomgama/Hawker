@@ -154,6 +154,20 @@ class HawkersControllerTest < ActionDispatch::IntegrationTest
     assert_select "div[data-controller=route-map]" do |maps|
       assert_equal "[-25.4289,-49.27]", maps.first["data-route-map-here-value"]
       assert_equal "[[-25.44,-49.28]]", maps.first["data-route-map-stops-value"]
+      assert_equal "[1]", maps.first["data-route-map-numbers-value"]
+    end
+  end
+
+  test "a route dot carries the number the list gives that stop" do
+    profile.go_online!
+    Stop.request!(customer_name: "Ana", address: "Rua A 10").accept!
+    Stop.request!(customer_name: "Bo", address: "Rua B 20", latitude: -25.44, longitude: -49.28).accept!
+
+    get hawker_path, headers: hawker_auth
+
+    assert_select "div[data-controller=route-map]" do |maps|
+      assert_equal "[[-25.44,-49.28]]", maps.first["data-route-map-stops-value"]
+      assert_equal "[2]", maps.first["data-route-map-numbers-value"]
     end
   end
 

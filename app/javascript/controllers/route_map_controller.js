@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 const LINE = { color: "#f0b429", weight: 2, opacity: 0.5, dashArray: "6 6" }
 
 export default class extends Controller {
-  static values = { here: Array, stops: Array, requests: Array }
+  static values = { here: Array, stops: Array, numbers: Array, requests: Array }
 
   async connect() {
     if (!this.stopsValue.length && !this.requestsValue.length) return
@@ -23,7 +23,7 @@ export default class extends Controller {
 
     this.here = this.hereValue.length === 2 ? this.hereValue : null
     if (this.here) this.hereMarker = this.mark(this.here)
-    this.stopsValue.forEach((point) => this.dot(point))
+    this.stopsValue.forEach((point, index) => this.dot(point, this.numbersValue[index]))
     this.requestsValue.forEach((point) => this.ring(point))
 
     const route = this.route()
@@ -67,8 +67,9 @@ export default class extends Controller {
     return this.L.circleMarker(point, { radius: 7, weight: 3, color: "#f0b429", fillColor: "#f0b429", fillOpacity: 1 }).addTo(this.map)
   }
 
-  dot(point) {
-    return this.L.circleMarker(point, { radius: 6, weight: 2, color: "#efe7d6", fillColor: "#efe7d6", fillOpacity: 0.9 }).addTo(this.map)
+  dot(point, number) {
+    const icon = this.L.divIcon({ className: "route-dot", html: `${number}`, iconSize: [ 22, 22 ], iconAnchor: [ 11, 11 ] })
+    return this.L.marker(point, { icon }).addTo(this.map)
   }
 
   ring(point) {

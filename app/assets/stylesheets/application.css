@@ -277,6 +277,19 @@ body {
   filter: invert(1) hue-rotate(180deg) saturate(0.5) brightness(0.85);
 }
 
+.route-dot {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--bone);
+  color: #0d1a14;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
 .map-waiting {
   display: grid;
   place-items: center;
