@@ -55,6 +55,6 @@ class HawkerProfile < ApplicationRecord
   end
 
   def prune_positions
-    PrunePositionsJob.perform_later
+    PrunePositionsJob.perform_later(Time.current)
   end
 end

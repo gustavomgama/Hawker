@@ -1,5 +1,5 @@
 class PrunePositionsJob < ApplicationJob
-  def perform
-    Position.delete_all
+  def perform(cutoff)
+    Position.where(created_at: ..cutoff).delete_all
   end
 end
