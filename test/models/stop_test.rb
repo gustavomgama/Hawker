@@ -23,6 +23,19 @@ class StopTest < ActiveSupport::TestCase
     assert_includes streams.first.at("template").inner_html, "1 waiting"
   end
 
+  test "accepting reaches a hawker screen left open on a second device" do
+    profile.go_online!
+    stop = Stop.request!(customer_name: "Ana", address: "Rua A 10")
+
+    streams = capture_turbo_stream_broadcasts("hawker_workspace") { stop.accept! }
+
+    assert_equal 1, streams.size
+    assert_equal "replace", streams.first["action"]
+    assert_equal "workspace", streams.first["target"]
+    assert_includes streams.first.at("template").inner_html, "0 waiting"
+    assert_includes streams.first.at("template").inner_html, "1 on the route"
+  end
+
   test "accepting appends a stop to the route order" do
     profile.go_online!
 

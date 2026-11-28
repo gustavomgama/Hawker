@@ -13,7 +13,7 @@ class Stop < ApplicationRecord
   scope :requested, -> { where(status: "requested") }
   scope :on_route, -> { where(status: ON_ROUTE).order(:sequence) }
 
-  after_create_commit :broadcast_workspace
+  after_commit :broadcast_workspace, if: -> { previously_new_record? || saved_change_to_status? }
 
   def self.workspace_locals
     { requests: requested.includes(:customer).order(:created_at), route: on_route }
@@ -78,6 +78,8 @@ class Stop < ApplicationRecord
   private
 
   def broadcast_workspace
+    return unless HawkerProfile.instance.working?
+
     broadcast_replace_to "hawker_workspace", target: "workspace", partial: "hawkers/workspace", locals: self.class.workspace_locals
   end
 

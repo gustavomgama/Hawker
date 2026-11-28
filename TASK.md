@@ -27,6 +27,7 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 - [x] The hawker workspace announces the same way: `hawkers/show` wraps the `#workspace` target in a stable `aria-live="polite"` div and the counts paragraph stops carrying the attribute it could never fire, test
 - [x] A hawker screen left open on a second device keeps up when the day starts or ends elsewhere: `hawkers/_screen` carries `id="screen"` and `HawkerProfile` broadcasts a replace of it to `hawker_screen` on an availability change, so a tab never offers voided stops that answer `409`, test
 - [x] The same tab keeps up when the hawker pauses or resumes elsewhere: the `#screen` broadcast also fires on a `broadcasting` change, so the stale `Broadcasting` label and `Pause` button are replaced instead of lying, test
+- [x] Answers reach the other screen too: `Stop`'s `after_commit` broadcasts `#workspace` when a stop is created or its `status` changes, so an accept, decline, arrive or fulfil made elsewhere replaces the stale list instead of leaving a button that answers `409`; the offline cascade publishes nothing because the `#screen` replace removes the target, test
 
 ## Blocked
 

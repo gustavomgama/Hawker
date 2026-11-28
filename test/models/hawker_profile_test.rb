@@ -87,6 +87,13 @@ class HawkerProfileTest < ActiveSupport::TestCase
     assert_equal "screen", stream.first["target"]
   end
 
+  test "going offline does not broadcast a workspace the screen is losing" do
+    profile.go_online!
+    Stop.request!(customer_name: "Ana", address: "Rua A 10")
+
+    assert_empty capture_turbo_stream_broadcasts("hawker_workspace") { profile.go_offline! }
+  end
+
   test "going offline discards every recorded position" do
     profile.go_online!
     Position.create!(latitude: 1, longitude: 2)
