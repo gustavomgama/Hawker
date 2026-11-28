@@ -42,6 +42,8 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 - [x] Make broadcasting impossible while offline: `hawker_profiles.broadcasting` could be hand-set to `true` with `availability = 'offline'`, a state no intent method produces but the database allowed, and `PositionsController` answers `204` on `broadcasting?` alone, so such a row accepted position pings for a hawker the customer screen called not working; `HawkerProfile` now validates the pair and the table carries the matching check constraint, added `validate: false` and validated by its own follow-up migration
 - [x] Name the row a repeated button answers: the workspace rendered one `Accept`/`Decline` per request and one `Arrive`/`Fulfill` per route row with no accessible name, so a screen reader heard the same verb a dozen times with no way to tell the stops apart; each submit now carries an `aria-label` naming the stop's address, with tests for both lists
 
+- [x] Cover every refused transition: only "cannot be accepted twice" was tested, so `requested.arrive!`, `requested.fulfill!`, `requested.drop!`, `accepted.void!`, `accepted.decline!`, `accepted.fulfill!`, `arrived.accept!` and `arrived.decline!` could each stop raising without a failing test; one test drives all eight and reloads the rows to prove a refused call wrote nothing, and mutating a single `ensure_status!` guard makes it fail
+
 ## Blocked
 
 * Decided (user): HTTP basic from `HAWKER_USERNAME`/`HAWKER_PASSWORD` **stays**. A password login with `has_secure_password` and a session does not replace it, so that item is dropped from the backlog. Recorded in `AGENTS.md` §12.

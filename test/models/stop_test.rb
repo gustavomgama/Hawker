@@ -159,6 +159,27 @@ class StopTest < ActiveSupport::TestCase
     assert_equal "requested", stop.reload.status
   end
 
+  test "a stop cannot skip ahead or move twice" do
+    profile.go_online!
+    requested = Stop.request!(customer_name: "Ana", address: "Rua A 10")
+    accepted = Stop.request!(customer_name: "Bo", address: "Rua B 20")
+    accepted.accept!
+    arrived = Stop.request!(customer_name: "Caio", address: "Rua C 30")
+    arrived.accept!
+    arrived.arrive!
+
+    assert_raises(Stop::InvalidTransition) { requested.arrive! }
+    assert_raises(Stop::InvalidTransition) { requested.fulfill! }
+    assert_raises(Stop::InvalidTransition) { requested.drop! }
+    assert_raises(Stop::InvalidTransition) { accepted.void! }
+    assert_raises(Stop::InvalidTransition) { accepted.decline! }
+    assert_raises(Stop::InvalidTransition) { accepted.fulfill! }
+    assert_raises(Stop::InvalidTransition) { arrived.accept! }
+    assert_raises(Stop::InvalidTransition) { arrived.decline! }
+
+    assert_equal %w[requested accepted arrived], [ requested, accepted, arrived ].map { |stop| stop.reload.status }
+  end
+
   test "a customer is reused by phone" do
     profile.go_online!
 
