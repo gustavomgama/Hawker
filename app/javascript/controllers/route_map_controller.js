@@ -1,9 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 
 const LINE = { color: "#f0b429", weight: 2, opacity: 0.5, dashArray: "6 6" }
+const PROPOSAL = { color: "#f0b429", weight: 1, opacity: 0.3, dashArray: "2 6" }
 
 export default class extends Controller {
-  static values = { here: Array, stops: Array, numbers: Array, requests: Array }
+  static values = { here: Array, stops: Array, numbers: Array, requests: Array, proposals: Array }
 
   async connect() {
     if (!this.stopsValue.length && !this.requestsValue.length) return
@@ -27,6 +28,7 @@ export default class extends Controller {
     if (this.here) this.hereMarker = this.mark(this.here)
     this.stopsValue.forEach((point, index) => this.dot(point, this.numbersValue[index]))
     this.requestsValue.forEach((point) => this.ring(point))
+    this.proposals = this.proposalsValue.map((points) => ({ points, line: L.polyline(points, PROPOSAL).addTo(this.map) }))
 
     const route = this.route()
     if (route.length > 1) this.polyline = L.polyline(route, LINE).addTo(this.map)
@@ -46,6 +48,7 @@ export default class extends Controller {
   follow({ latitude, longitude }) {
     if (!this.map) return
 
+    const previous = this.here
     this.here = [ latitude, longitude ]
     if (this.hereMarker) this.hereMarker.setLatLng(this.here)
     else this.hereMarker = this.mark(this.here)
@@ -54,7 +57,28 @@ export default class extends Controller {
     if (this.polyline) this.polyline.setLatLngs(route)
     else if (route.length > 1) this.polyline = this.L.polyline(route, LINE).addTo(this.map)
 
+    this.rebase(previous)
+
     if (!this.view?.contains(this.here)) this.frame()
+  }
+
+  rebase(previous) {
+    if (!previous) return
+
+    this.proposals.forEach(({ points, line }) => {
+      let moved = false
+      points.forEach((point, index) => {
+        if (this.near(point, previous)) {
+          points[index] = this.here
+          moved = true
+        }
+      })
+      if (moved) line.setLatLngs(points)
+    })
+  }
+
+  near(a, b) {
+    return Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6
   }
 
   route() {

@@ -25,8 +25,14 @@ class Stop < ApplicationRecord
     route = on_route.includes(:customer)
     requests = requested.includes(:customer).order(:created_at)
     pinned = route.to_a
-    detours = requests.each_with_object({}) { |stop, out| out[stop.id] = stop.detour_km(pinned, last_position) }
-    { requests: requests, route: route, last_position: last_position, detours: detours }
+    detours = {}
+    proposals = []
+    requests.each do |stop|
+      detours[stop.id] = stop.detour_km(pinned, last_position)
+      points = stop.detour_points(pinned, last_position)
+      proposals << points if points
+    end
+    { requests: requests, route: route, last_position: last_position, detours: detours, proposals: proposals }
   end
 
   def self.request!(customer_name:, address:, latitude: nil, longitude: nil)
@@ -106,16 +112,21 @@ class Stop < ApplicationRecord
   end
 
   def detour_km(route, start = HawkerProfile.instance.last_position)
-    return if latitude.nil? || longitude.nil? || start.nil?
+    legs = detour_legs(route, start)
+    return if legs.nil?
 
-    index = insertion_index(route, start)
-    before = route.first(index).reverse.find { |stop| stop.latitude && stop.longitude } || start
-    after = route.drop(index).find { |stop| stop.latitude && stop.longitude }
-
+    before, after = legs
     extra = km_between(before, self)
     extra += km_between(self, after) - km_between(before, after) if after
 
     (extra * 10).ceil / 10.0
+  end
+
+  def detour_points(route, start = HawkerProfile.instance.last_position)
+    before, after = detour_legs(route, start)
+    return if before.nil?
+
+    [ before, self, after ].compact.map { |point| [ point.latitude.to_f, point.longitude.to_f ] }
   end
 
   def broadcast_stop_card
@@ -133,6 +144,16 @@ class Stop < ApplicationRecord
   def renumber(ordered)
     ordered.each_with_index { |stop, index| stop.update_column(:sequence, -(index + 1)) }
     ordered.each_with_index { |stop, index| stop.update_column(:sequence, index + 1) }
+  end
+
+  def detour_legs(route, start)
+    return if latitude.nil? || longitude.nil? || start.nil?
+
+    index = insertion_index(route, start)
+    before = route.first(index).reverse.find { |stop| stop.latitude && stop.longitude } || start
+    after = route.drop(index).find { |stop| stop.latitude && stop.longitude }
+
+    [ before, after ]
   end
 
   def insertion_index(route, start = HawkerProfile.instance.last_position)

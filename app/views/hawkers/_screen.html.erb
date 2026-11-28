@@ -13,7 +13,7 @@
     <%= turbo_stream_from "hawker_workspace" %>
 
     <div aria-live="polite">
-      <%= render "hawkers/workspace", requests: requests, route: route, last_position: last_position, detours: detours %>
+      <%= render "hawkers/workspace", requests: requests, route: route, last_position: last_position, detours: detours, proposals: proposals %>
     </div>
 
     <div class="desk-panel">

@@ -32,7 +32,7 @@
 <% if pins.any? || request_pins.any? %>
   <% here = last_position ? [ last_position.latitude.to_f, last_position.longitude.to_f ] : [] %>
   <div class="map">
-    <div class="map-canvas" data-controller="route-map" data-route-map-here-value="<%= here.to_json %>" data-route-map-stops-value="<%= pins.to_json %>" data-route-map-numbers-value="<%= numbers.to_json %>" data-route-map-requests-value="<%= request_pins.to_json %>">
+    <div class="map-canvas" data-controller="route-map" data-route-map-here-value="<%= here.to_json %>" data-route-map-stops-value="<%= pins.to_json %>" data-route-map-numbers-value="<%= numbers.to_json %>" data-route-map-requests-value="<%= request_pins.to_json %>" data-route-map-proposals-value="<%= proposals.to_json %>">
       <p class="map-credit"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></p>
     </div>
   </div>

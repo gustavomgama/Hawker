@@ -152,6 +152,48 @@ class StopTest < ActiveSupport::TestCase
     assert_nil unpinned.detour_km(Stop.on_route.to_a)
   end
 
+  test "a waiting request draws the legs it would add to the route" do
+    profile.go_online!
+    Position.create!(latitude: 0, longitude: 0)
+    Stop.request!(customer_name: "Ana", address: "Rua A", latitude: 0, longitude: 0.01).accept!
+    Stop.request!(customer_name: "Bo", address: "Rua B", latitude: 0, longitude: 0.03).accept!
+    request = Stop.request!(customer_name: "Bia", address: "Rua C", latitude: 0.01, longitude: 0.02)
+
+    assert_equal [ [ 0.0, 0.01 ], [ 0.01, 0.02 ], [ 0.0, 0.03 ] ], request.detour_points(Stop.on_route.to_a)
+  end
+
+  test "a request past the end of the route draws a single leg" do
+    profile.go_online!
+    Position.create!(latitude: 0, longitude: 0)
+    Stop.request!(customer_name: "Ana", address: "Rua A", latitude: 0, longitude: 0.01).accept!
+    beyond = Stop.request!(customer_name: "Bo", address: "Rua B", latitude: 0, longitude: 0.03)
+
+    assert_equal [ [ 0.0, 0.01 ], [ 0.0, 0.03 ] ], beyond.detour_points(Stop.on_route.to_a)
+  end
+
+  test "a request draws no legs without a pin or without a position" do
+    profile.go_online!
+    request = Stop.request!(customer_name: "Ana", address: "Rua A", latitude: 0.01, longitude: 0.005)
+
+    assert_nil request.detour_points(Stop.on_route.to_a)
+
+    Position.create!(latitude: 0, longitude: 0)
+    unpinned = Stop.request!(customer_name: "Bia", address: "Rua B")
+
+    assert_nil unpinned.detour_points(Stop.on_route.to_a)
+  end
+
+  test "the workspace carries the proposed legs of every pinned request" do
+    profile.go_online!
+    Position.create!(latitude: 0, longitude: 0)
+    Stop.request!(customer_name: "Ana", address: "Rua A", latitude: 0, longitude: 0.01).accept!
+    Stop.request!(customer_name: "Bo", address: "Rua B", latitude: 0.02, longitude: 0.01)
+    Stop.request!(customer_name: "Bia", address: "Rua C", latitude: -0.02, longitude: 0.01)
+    Stop.request!(customer_name: "Caio", address: "Rua D")
+
+    assert_equal 2, Stop.workspace_locals[:proposals].size
+  end
+
   test "a stop without a pin lands at the end of the route" do
     profile.go_online!
     Position.create!(latitude: -25.4289, longitude: -49.2700)

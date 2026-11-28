@@ -184,6 +184,19 @@ class HawkersControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the map draws the legs every waiting request would add" do
+    profile.go_online!
+    Position.create!(latitude: 0, longitude: 0)
+    Stop.request!(customer_name: "Ana", address: "Rua A", latitude: 0, longitude: 0.01).accept!
+    Stop.request!(customer_name: "Bo", address: "Rua B", latitude: 0.02, longitude: 0.01)
+
+    get hawker_path, headers: hawker_auth
+
+    assert_select "div[data-controller=route-map]" do |maps|
+      assert_equal "[[[0.0,0.01],[0.02,0.01]]]", maps.first["data-route-map-proposals-value"]
+    end
+  end
+
   test "the map only appears once a stop on the route has a pin" do
     profile.go_online!
     Stop.request!(customer_name: "Ana", address: "Rua A 10").accept!
