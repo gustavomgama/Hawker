@@ -8,7 +8,7 @@ tree wins: fix this file in the same change.
 
 ## 1. Hard rules
 
-1. **No comments in code.** Names, structure and small methods carry intent. This applies to `.rb`, `.erb`, `.js`, `.css`, `Dockerfile`, migrations. It does not apply to Markdown (`AGENTS.md`, `README.md`, `specs/`).
+1. **No comments in code.** Names, structure and small methods carry intent. This covers every file the app owns: `app/`, `config/routes.rb`, `config/importmap.rb`, `config/ci.rb`, `db/migrate`, `Dockerfile`. Two exemptions: Rails' own `config/environments/*.rb` and `config/initializers/*.rb` scaffolds keep their reference comments, since deleting them removes the only explanation of settings nothing else documents; and `db/schema.rb` is generated, never hand-edited. Markdown (`AGENTS.md`, `README.md`, `specs/`) is documentation, not code.
 2. **Never report done without running the gate in §4** and quoting the command and its result.
 3. **Windows is the primary dev platform.** Run Rails as `ruby bin/rails …`. `bin/rails` has no `.exe` and PowerShell will not execute it directly.
 4. **Never edit a migration that has already run.** Add a new one.
@@ -62,8 +62,8 @@ Run in this order; cheapest first. Each is expected to pass with the stated outp
 | `bundle check` | `Gemfile.lock` satisfies every Gemfile constraint; no drift or unresolved gems | `The Gemfile's dependencies are satisfied` |
 | `ruby bin/rails zeitwerk:check` | autoloading/eager-load integrity, catches misplaced or misnamed files | `All is good!` |
 | `ruby bin/rails db:test:prepare`, `ruby bin/rails db:migrate`, then `git diff --exit-code -- db/schema.rb` | `db/schema.rb` is what `db/migrate` produces; a migration without its schema update fails here | empty diff, exit `0` |
-| `ruby bin/rubocop` | omakase style | `44 files inspected, no offenses detected` (count grows) |
-| `ruby bin/rails test` | domain rules and state transitions | `70 runs, 260 assertions, 0 failures` (counts grow) |
+| `ruby bin/rubocop` | omakase style | `45 files inspected, no offenses detected` (count grows) |
+| `ruby bin/rails test` | domain rules and state transitions | `71 runs, 262 assertions, 0 failures` (counts grow) |
 | `ruby bin/brakeman --no-pager` | security static analysis | `No warnings found`, exit `0` |
 | `ruby bin/bundler-audit check --update` | CVEs against `Gemfile.lock` via ruby-advisory-db | `No vulnerabilities found` |
 | `ruby bin/importmap audit` | vulnerable pinned JS packages | `No vulnerable packages found` |
@@ -248,6 +248,7 @@ Job rules:
 
 Minitest is enabled (`rails/test_unit/railtie`), `test/` exists, and the suite runs
 inside the gate. Transactional tests, no fixtures yet: each test builds what it needs.
+`test/comment_convention_test.rb` fails on a comment line in `app/`, so hard rule 1 is enforced instead of remembered.
 
 - Every domain rule gets a test. The state machine is the current subject: going
   offline voids requested stops and drops accepted ones, a stop cannot be accepted

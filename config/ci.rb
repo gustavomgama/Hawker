@@ -1,5 +1,3 @@
-# Run using bin/ci
-
 ENV["RAILS_ENV"] = "test"
 
 CI.run "Continuous Integration", "Locked gems, autoloading, schema, style, tests, security, i18n, and code quality" do
