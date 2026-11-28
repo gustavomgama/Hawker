@@ -106,6 +106,18 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "#stop-card", text: /1 stop ahead/
   end
 
+  test "tells the customer about how long until the hawker reaches them" do
+    profile.go_online!
+    Position.create!(latitude: 0, longitude: 0)
+    post stops_path, params: { stop: { customer_name: "Ana", address: "Rua A 10", latitude: 0, longitude: 0.009 } }
+    Stop.last.accept!
+
+    get "/"
+
+    assert_select "#stop-card", text: /About 10 min away/
+    assert_select "#stop-card", text: /ahead/, count: 0
+  end
+
   test "says the hawker is at the address once it arrives" do
     profile.go_online!
     post stops_path, params: { stop: { customer_name: "Ana", address: "Rua A 10" } }

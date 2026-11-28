@@ -54,7 +54,10 @@ Start `ruby bin/dev` with `HAWKER_USERNAME` and `HAWKER_PASSWORD` exported, then
 2. Open `/hawker` with basic auth. The request is listed under the counts with
    **Accept** and **Decline**.
 3. Accept it — the stop moves onto the route with the next position number, and the
-   card on `/` says you are next or how many stops are ahead, without a reload.
+   card on `/` says about how many minutes away the hawker is, or how many stops
+   are ahead when the hawker has no position or the stop has no pin, without a
+   reload. The pin moves on its own as the hawker page posts positions, and the
+   card's number moves with it.
    Arrive it — the card says the hawker is at your address. Fulfil it — the card
    says done. Declining says so on the card instead.
 4. Decline a request — it leaves the list.

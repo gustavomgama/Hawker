@@ -290,4 +290,47 @@ class StopTest < ActiveSupport::TestCase
 
     assert_equal BigDecimal("-25.4289"), stop.reload.latitude
   end
+
+  test "estimates minutes away from the hawker's position" do
+    profile.go_online!
+    Position.create!(latitude: 0, longitude: 0)
+    stop = Stop.request!(customer_name: "Ana", address: "Rua A 10", latitude: 0, longitude: 0.009)
+    stop.accept!
+
+    assert_equal 10, stop.eta_minutes
+  end
+
+  test "keeps a stop underfoot at the five minute floor" do
+    profile.go_online!
+    Position.create!(latitude: 0, longitude: 0)
+    stop = Stop.request!(customer_name: "Ana", address: "Rua A 10", latitude: 0, longitude: 0)
+    stop.accept!
+
+    assert_equal 5, stop.eta_minutes
+  end
+
+  test "counts the stops ahead on the way to a stop" do
+    profile.go_online!
+    Position.create!(latitude: 0, longitude: 0)
+    ahead = Stop.request!(customer_name: "Bia", address: "Rua B 20", latitude: 0, longitude: 0.009)
+    mine = Stop.request!(customer_name: "Ana", address: "Rua A 10", latitude: 0, longitude: 0.018)
+    ahead.accept!
+    mine.accept!
+
+    assert_equal 15, mine.reload.eta_minutes
+  end
+
+  test "gives no estimate without a position or a pin" do
+    profile.go_online!
+    pinned = Stop.request!(customer_name: "Ana", address: "Rua A 10", latitude: 0, longitude: 0.009)
+    pinned.accept!
+
+    assert_nil pinned.eta_minutes
+
+    Position.create!(latitude: 0, longitude: 0)
+    unpinned = Stop.request!(customer_name: "Bia", address: "Rua B 20")
+    unpinned.accept!
+
+    assert_nil unpinned.eta_minutes
+  end
 end

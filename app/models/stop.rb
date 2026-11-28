@@ -4,6 +4,8 @@ class Stop < ApplicationRecord
 
   STATUSES = %w[requested accepted arrived fulfilled declined expired voided dropped].freeze
   ON_ROUTE = %w[accepted arrived].freeze
+  PACE_KM_PER_HOUR = 10
+  KM_PER_DEGREE = 111.0
 
   belongs_to :customer, strict_loading: true
 
@@ -72,6 +74,24 @@ class Stop < ApplicationRecord
     Stop.on_route.where("sequence < ?", sequence).count
   end
 
+  def eta_minutes
+    return if sequence.nil? || latitude.nil? || longitude.nil?
+
+    previous = HawkerProfile.instance.last_position
+    return if previous.nil?
+
+    km = 0.0
+    Stop.on_route.where("sequence < ?", sequence).each do |stop|
+      next if stop.latitude.nil? || stop.longitude.nil?
+
+      km += km_between(previous, stop)
+      previous = stop
+    end
+    km += km_between(previous, self)
+
+    [ (km / PACE_KM_PER_HOUR * 12).ceil * 5, 5 ].max
+  end
+
   def broadcast_stop_card
     broadcast_replace_to "stop_#{id}", target: "stop-card", partial: "home/stop", locals: { stop: self }
   end
@@ -121,6 +141,10 @@ class Stop < ApplicationRecord
     across = (to.longitude.to_f - from.longitude.to_f) * Math.cos(from.latitude.to_f * Math::PI / 180)
     along = to.latitude.to_f - from.latitude.to_f
     across * across + along * along
+  end
+
+  def km_between(from, to)
+    Math.sqrt(leg_distance(from, to)) * KM_PER_DEGREE
   end
 
   def location_paired

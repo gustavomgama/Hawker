@@ -9,8 +9,9 @@ renders that stop's state, and `Stop` broadcasts a replace of the card to
 
 ## Non-goals
 
-- No ETA in minutes: decision 2 in `docs/product-idea.md` stays true. An ETA
-  needs an average speed nobody measured; the stop count is the honest answer.
+- No ETA in minutes in this stage: decision 2 in `docs/product-idea.md` said it did
+  not matter. The owner overruled that later; `specs/customer-eta.md` adds it, and
+  this file stays as the record of what stage 4 shipped.
 - No customer identity, login, list of past stops or notification. One cookie,
   one stop: the most recent request from this browser.
 - No change to `stops` schema, to the hawker surface or to position pings.

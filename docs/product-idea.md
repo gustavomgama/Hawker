@@ -42,7 +42,7 @@ merchant**, not speed and not supply.
 | # | Decision | Consequence |
 | --- | --- | --- |
 | 1 | **Per-hawker.** A customer sees one hawker city-wide. | No marketplace, no assignment, no fairness question. Every request goes to that one hawker. |
-| 2 | **Customer ETA does not matter.** | No ETA, no arrival promise, no "your order moved" problem. Route order is the hawker's private concern; the live position is the customer's answer. |
+| 2 | **The customer gets a coarse ETA.** Originally "customer ETA does not matter"; the owner overruled it. The accepted stop reads `About N min away`, from a straight-line pace over the route ahead. | A rough number, never an arrival promise, and no "your order moved" problem: the route still reorders freely because the number follows the route. Route order, other stops and other customers stay the hawker's private concern. |
 | 3 | **Location sharing is toggleable.** | Solves the safety concern; not a permanent public record of a person's day. |
 | 4 | **Name from scratch.** Pre-existing code is disregarded. | Module, databases and prefixes are renamed before the first model. Nothing is ported. See §8. |
 | 5 | **Two independent states** — availability (`online`/`offline`) and broadcast (`broadcasting`/`paused`). | Pausing the map never cancels accepted work. Decided. See §7. |
@@ -108,7 +108,7 @@ time, they are continuously re-solving "who do I serve next, in what order".
 | Request state ("accepted", "on the way", "arrived") | yes | yes | yes |
 | Catalogue or item list | yes | yes | — |
 | Payment | yes | yes | — |
-| ETA / arrival time | **no** | optional, internal | — |
+| ETA / arrival time | `About N min`, coarse, accepted stops only | optional, internal | — |
 | Anything at all while offline | **no** | — | — |
 | Schedule, shift, promised availability | **never** | **never** | — |
 | Push notification to customers | **none** | — | — |
@@ -134,9 +134,9 @@ An accepted stop is not exempt. Going offline drops it too, and the customer is 
 **"The hawker stopped working"**. The hawker is not asked to confirm; the stop simply
 ends, exactly like the working day does.
 
-Because customer ETA does not matter, **the route may reorder freely**: re-optimising
-on every accept breaks no promise. That is the biggest simplification this product
-has over ride-hailing.
+The customer's ETA is coarse (`About N min`, rounded to five), so **the route may
+reorder freely**: re-optimising on every accept breaks no promise. That is the
+biggest simplification this product has over ride-hailing.
 
 As built, an accept inserts the stop at the leg with the smallest extra travel from
 the hawker's last known position, so the route is re-optimised one stop at a time; a

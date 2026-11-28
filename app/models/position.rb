@@ -11,5 +11,6 @@ class Position < ApplicationRecord
 
     broadcast_replace_to "hawker_profile", target: "hawker-fix", partial: "home/fix", locals: { position: self }
     broadcast_replace_to "hawker_profile", target: "map-waiting", partial: "home/map_body", locals: { position: self }
+    Stop.on_route.each(&:broadcast_stop_card)
   end
 end
