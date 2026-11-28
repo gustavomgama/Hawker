@@ -13,6 +13,7 @@ class StopTest < ActiveSupport::TestCase
     assert_equal 1, stream.size
     assert_equal "replace", stream.first["action"]
     assert_equal "stop-card", stream.first["target"]
+    assert_match(/id="stop-card"/, stream.first.at("template").inner_html)
   end
 
   test "rebroadcasts the route's cards because a fulfilment moves the stops ahead" do
@@ -61,6 +62,7 @@ class StopTest < ActiveSupport::TestCase
     assert_equal "workspace", streams.first["target"]
     assert_includes streams.first.at("template").inner_html, "Rua A 10"
     assert_includes streams.first.at("template").inner_html, "1 waiting"
+    assert_match(/id="workspace"/, streams.first.at("template").inner_html)
   end
 
   test "accepting reaches a hawker screen left open on a second device" do

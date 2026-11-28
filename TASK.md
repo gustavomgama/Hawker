@@ -75,6 +75,8 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 
 - [x] Stop printing a timestamp the map has already left: a broadcasting page printed "Last seen at HH:MM" once and a ping replaces the pin but never the text, so a customer watching the hawker move read a time that named a position the map had passed; `home/_live` now prints it only while the hawker is paused, where it is the only position signal and cannot go stale, and a live page shows the map alone, test
 
+- [x] Keep a broadcast target alive across its own replaces: the `#stop-card` and `#workspace` ids sat on a wrapper the stream replaced, so the first replace deleted the target and every later answer landed nowhere on an open page; both ids now sit on the partial root (`home/_stop`, `hawkers/_workspace`), and a test per target fails if a wrapper comes back, tests
+
 ## Blocked
 
 * Decided (user): HTTP basic from `HAWKER_USERNAME`/`HAWKER_PASSWORD` **stays**. A password login with `has_secure_password` and a session does not replace it, so that item is dropped from the backlog. Recorded in `AGENTS.md` §12.

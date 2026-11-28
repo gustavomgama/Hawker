@@ -1,8 +1,6 @@
 <%= turbo_stream_from "hawker_profile" %>
 <% if @stop %><%= turbo_stream_from "stop_#{@stop.id}" %><% end %>
 <div aria-live="polite">
-  <% if @stop %>
-    <div id="stop-card"><%= render "home/stop", stop: @stop %></div>
-  <% end %>
+  <% if @stop %><%= render "home/stop", stop: @stop %><% end %>
   <%= render "home/stall", profile: @profile, last_position: @last_position %>
 </div>

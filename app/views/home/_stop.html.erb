@@ -1,4 +1,4 @@
-<article class="stop-card">
+<article class="stop-card" id="stop-card">
   <p class="stop-label">Your stop</p>
   <p class="stop-address"><%= stop.address %></p>
   <p class="stop-state"><% case stop.status %><% when "requested" %>Waiting for the hawker to accept.<% when "accepted" %><% eta = stop.eta_minutes %><% if eta %>About <%= eta %> min away.<% elsif stop.stops_ahead.zero? %>You are next on the route.<% else %><%= pluralize(stop.stops_ahead, "stop") %> ahead of you.<% end %><% when "arrived" %>The hawker is at your address.<% when "fulfilled" %>Done. Thanks for hailing.<% when "declined" %>The hawker declined this stop.<% else %>The hawker stopped working, so this stop is closed.<% end %></p>

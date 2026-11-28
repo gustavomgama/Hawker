@@ -63,7 +63,7 @@ Run in this order; cheapest first. Each is expected to pass with the stated outp
 | `ruby bin/rails zeitwerk:check` | autoloading/eager-load integrity, catches misplaced or misnamed files | `All is good!` |
 | `ruby bin/rails db:test:prepare`, `ruby bin/rails db:migrate`, then `git diff --exit-code -- db/schema.rb` | `db/schema.rb` is what `db/migrate` produces; a migration without its schema update fails here | empty diff, exit `0` |
 | `ruby bin/rubocop` | omakase style | `56 files inspected, no offenses detected` (count grows) |
-| `ruby bin/rails test` | domain rules and state transitions | `116 runs, 388 assertions, 0 failures` (counts grow) |
+| `ruby bin/rails test` | domain rules and state transitions | `116 runs, 392 assertions, 0 failures` (counts grow) |
 | `ruby bin/brakeman --no-pager` | security static analysis | `No warnings found`, exit `0` |
 | `ruby bin/bundler-audit check --update` | CVEs against `Gemfile.lock` via ruby-advisory-db | `No vulnerabilities found` |
 | `ruby bin/importmap audit` | vulnerable pinned JS packages | `No vulnerable packages found` |
@@ -331,6 +331,7 @@ inside the gate. Transactional tests, no fixtures yet: each test builds what it 
 | `zeitwerk:check` | eager-loads the whole app | any failure here blocks everything else |
 | Check constraint or partial index written `IN (...)` on a string column | not a `db/schema.rb` fixed point: the dump prints `= ANY (ARRAY[...]::text[])`, and executing that text stores a differently cast expression, so the schema step diff shows its own dump | write the predicate as `col = 'a' OR col = 'b'`; `BETWEEN` over a numeric column round-trips unchanged |
 | New file under `vendor/assets/` | Propshaft globs its load path at boot, so a dev server started before `vendor/assets/stylesheets/` existed resolves `stylesheet_link_tag "leaflet"` to `Propshaft::MissingAssetError` (500 on every page) and a 404 on the asset itself; `to_prepare` does not re-glob a directory that did not exist | restart that server once after adding the first vendored asset; a fresh boot finds it, `bin/ci` is unaffected |
+| A broadcast target id on a wrapper the broadcast replaces | the replace sends the partial, so the wrapper and its id are gone after the first message and every later broadcast lands nowhere while the page looks fine | put the target id on the partial root (`#stop-card` on `home/_stop`, `#workspace` on `hawkers/_workspace`), never on a wrapper in the caller; `test/models/stop_test.rb` asserts both |
 
 ---
 
