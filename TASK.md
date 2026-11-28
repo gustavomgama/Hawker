@@ -57,6 +57,8 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 
 - [x] Put a new stop where it costs the least detour: accepting always appended to the end of the route, so a request behind the hawker waited out the whole tour; `accept!` now inserts the stop on the leg with the smallest extra travel from `HawkerProfile#last_position` and renumbers the route in two phases, while an unpinned stop, a route with no geometry or a hawker with no position still appends, tests
 
+- [x] Show the hawker the day's route on a map: the screen listed addresses in order but never where they were, so `hawkers/_workspace` draws the last position and the pinned stops with `route_map_controller.js`, refreshed with every workspace replace and absent until a stop on the route has a pin, tests
+
 ## Blocked
 
 * Decided (user): HTTP basic from `HAWKER_USERNAME`/`HAWKER_PASSWORD` **stays**. A password login with `has_secure_password` and a session does not replace it, so that item is dropped from the backlog. Recorded in `AGENTS.md` §12.

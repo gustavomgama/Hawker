@@ -42,3 +42,4 @@
 # Ignore local agent tooling state.
 /.serena
 /.opencode/opencode-loop
+/.playwright-mcp

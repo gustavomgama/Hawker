@@ -123,6 +123,28 @@ class HawkersControllerTest < ActionDispatch::IntegrationTest
     assert_select "#workspace ol.route", count: 0
   end
 
+  test "the route is drawn on a map from the hawker to every pinned stop" do
+    profile.go_online!
+    Position.create!(latitude: -25.4289, longitude: -49.27)
+    Stop.request!(customer_name: "Ana", address: "Rua A 10", latitude: -25.44, longitude: -49.28).accept!
+
+    get hawker_path, headers: hawker_auth
+
+    assert_select "div[data-controller=route-map]" do |maps|
+      assert_equal "[-25.4289,-49.27]", maps.first["data-route-map-here-value"]
+      assert_equal "[[-25.44,-49.28]]", maps.first["data-route-map-stops-value"]
+    end
+  end
+
+  test "the map only appears once a stop on the route has a pin" do
+    profile.go_online!
+    Stop.request!(customer_name: "Ana", address: "Rua A 10").accept!
+
+    get hawker_path, headers: hawker_auth
+
+    assert_select "div[data-controller=route-map]", count: 0
+  end
+
   test "an accepted stop offers arrival and an arrived stop offers fulfilment" do
     profile.go_online!
     accepted = Stop.request!(customer_name: "Ana", address: "Rua A 10")

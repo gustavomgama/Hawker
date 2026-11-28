@@ -19,7 +19,7 @@ class Stop < ApplicationRecord
   after_commit :broadcast_workspace, if: -> { previously_new_record? || saved_change_to_status? }
 
   def self.workspace_locals
-    { requests: requested.includes(:customer).order(:created_at), route: on_route.includes(:customer) }
+    { requests: requested.includes(:customer).order(:created_at), route: on_route.includes(:customer), last_position: HawkerProfile.instance.last_position }
   end
 
   def self.request!(customer_name:, address:, latitude: nil, longitude: nil)
