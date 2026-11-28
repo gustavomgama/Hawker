@@ -35,3 +35,4 @@ Not checkboxes on purpose: an unanswered question must never block the loop from
 * What area does the hawker serve, and is dropping a pin the primary address input where streets have no names?
 * Is there a maximum number of stops, and what happens at the limit?
 * Does the hawker see any internal timing per stop?
+* What exactly does the offline customer screen say: `Your hawker is not working` (§3, line 33, which is what the app renders) or `The hawker stopped working` (decision 10 on line 53, line 134, line 287, and `docs/loop-prompt.md`)? The product doc contradicts itself, so the copy and its two test assertions stay where they are until one wins.
