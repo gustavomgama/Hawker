@@ -179,7 +179,7 @@ with a process manager instead of bolting onto the current script.
 - The customer screen subscribes with `turbo_stream_from "hawker_profile"`; `HawkerProfile` broadcasts a replace of `home/_stall` (target `stall`) after any change to `availability`, so going online or offline flips the page without a reload. Pausing changes `broadcasting`, not `availability`, and deliberately does not rebroadcast. This runs on the development `async` adapter and, in production, on `solid_cable` over its own database (§10). A posted position does **not** broadcast: pinging every few seconds must not replace a page the customer is typing an address into, so "Last seen at" is only as fresh as the customer's last page load.
 - The hawker screen subscribes with `turbo_stream_from "hawker_workspace"` while working, and `Stop` broadcasts that stream when a request is created (§8). Nothing else publishes to it: a stop the hawker changes is answered by the view's own response.
 - Styles: the single stylesheet is `app/assets/stylesheets/application.css`, linked with `stylesheet_link_tag :app`. **`:app` is correct** in Rails 8.1 — verified to resolve to `application.css` with a digest. Do not "fix" it to `"application"`.
-- No CSS build step. `cssbundling-rails` is in the `Gemfile` but there is no `package.json`, so it does nothing; do not assume Tailwind/Sass is available.
+- No CSS build step. There is no `cssbundling-rails`, no `package.json` and no JS toolchain; Propshaft serves `app/assets/stylesheets/application.css` as written. Do not assume Tailwind/Sass is available.
 - No inline `<script>` or `<style>`. The CSP initializer is fully commented out, so nothing is protecting inline content today — enable `content_security_policy` before adding third-party scripts.
 - Partials: `_name.html.erb`, locals passed explicitly, no reliance on controller instance variables.
 - Extract a partial when a template exceeds ~50 lines or a block repeats twice.
@@ -314,7 +314,7 @@ inside the gate. Transactional tests, no fixtures yet: each test builds what it 
 | `db:prepare` fails | `fe_sendauth: no password supplied` on `localhost:5432` | set `DATABASE_URL` or `database.yml` credentials |
 | `.env` | never loaded (no `dotenv-rails`) | export in the shell |
 | `HAWKER_USERNAME` / `HAWKER_PASSWORD` unset | every hawker action raises `KeyError` on the request (boot and `zeitwerk:check` stay clean) | export both in the shell; tests default them to `hawker` / `secret` in `test/test_helper.rb` |
-| `cssbundling-rails` | installed with no `package.json` | no Tailwind/Sass until you add a build |
+| CSS toolchain | no `cssbundling-rails`, no `package.json`, no build step | plain CSS in `app/assets/stylesheets`; Tailwind needs the gem *and* a build |
 | Migration file name | must be 14 contiguous digits: `20261128041500_create_positions.rb`; `2026_11_28_041500_…` fails with `wrong constant name 1128041500CreatePositions` | rename with contiguous digits and re-run |
 | Solid trio | `solid_queue` + `solid_cable` wired for production only; dev/test keep `:async`/`:test` and have no queue/cable database | do not expect real background execution or cross-process streams locally |
 | Active Storage / Text / Mailbox | engines required, no tables | run `:install` + migrate before using |
