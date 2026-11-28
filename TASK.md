@@ -46,6 +46,8 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 
 - [x] Delete the phone-identity path the decision already dropped: `Stop.request!` still accepted a `customer_phone:` nothing passed, deduplicated customers by it, and a test kept the path alive, although the customer screen collects only a name, an address and the items and `AGENTS.md` 12 records "no customer identity by phone"; the keyword and `find_or_build_customer` are gone, so a request now creates its own customer row, while `customers.phone`, its unique index and the seeded rows stay because dropping a column is irreversible and is the user's call
 
+- [x] Enforce the comment rule where hard rule 1 says it applies: the guard test only scanned `app/`, so a comment in `config/routes.rb`, `config/importmap.rb`, `config/ci.rb` or `db/migrate` passed the gate while the law forbade it; it now scans all four (a probe comment in `config/importmap.rb` fails it), and `Dockerfile` moved to rule 1's exemptions because it is the `rails new` scaffold whose dead Node/yarn block cannot be verified while `docker` here is a hanging shim, recorded in 16
+
 ## Blocked
 
 * Decided (user): HTTP basic from `HAWKER_USERNAME`/`HAWKER_PASSWORD` **stays**. A password login with `has_secure_password` and a session does not replace it, so that item is dropped from the backlog. Recorded in `AGENTS.md` §12.

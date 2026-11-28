@@ -8,7 +8,7 @@ tree wins: fix this file in the same change.
 
 ## 1. Hard rules
 
-1. **No comments in code.** Names, structure and small methods carry intent. This covers every file the app owns: `app/`, `config/routes.rb`, `config/importmap.rb`, `config/ci.rb`, `db/migrate`, `Dockerfile`. Two exemptions: Rails' own `config/environments/*.rb` and `config/initializers/*.rb` scaffolds keep their reference comments, since deleting them removes the only explanation of settings nothing else documents; and `db/schema.rb` is generated, never hand-edited. Markdown (`AGENTS.md`, `README.md`, `specs/`) is documentation, not code.
+1. **No comments in code.** Names, structure and small methods carry intent. This covers every file the app owns: `app/`, `config/routes.rb`, `config/importmap.rb`, `config/ci.rb`, `db/migrate`. Three exemptions: Rails' own `config/environments/*.rb` and `config/initializers/*.rb` scaffolds keep their reference comments, since deleting them removes the only explanation of settings nothing else documents; `Dockerfile` is the `rails new` scaffold, and its stage comments are the only explanation of the dead Node/yarn block that cannot be fixed or verified while `docker` on this host is a hanging shim (§16); and `db/schema.rb` is generated, never hand-edited. Markdown (`AGENTS.md`, `README.md`, `specs/`) is documentation, not code.
 2. **Never report done without running the gate in §4** and quoting the command and its result.
 3. **Windows is the primary dev platform.** Run Rails as `ruby bin/rails …`. `bin/rails` has no `.exe` and PowerShell will not execute it directly.
 4. **Never edit a migration that has already run.** Add a new one.
@@ -249,7 +249,7 @@ Job rules:
 
 Minitest is enabled (`rails/test_unit/railtie`), `test/` exists, and the suite runs
 inside the gate. Transactional tests, no fixtures yet: each test builds what it needs.
-`test/comment_convention_test.rb` fails on a comment line in `app/`, so hard rule 1 is enforced instead of remembered.
+`test/comment_convention_test.rb` fails on a comment line in any guarded path - `app/`, `config/routes.rb`, `config/importmap.rb`, `config/ci.rb`, `db/migrate` - so hard rule 1 is enforced instead of remembered everywhere except the `Dockerfile` exemption in §1.
 
 - Every domain rule gets a test. The state machine is the current subject: going
   offline voids requested stops and drops accepted ones, a stop cannot be accepted
@@ -296,7 +296,7 @@ inside the gate. Transactional tests, no fixtures yet: each test builds what it 
 ## 16. Deploy
 
 - Kamal + Thruster, multi-stage `Dockerfile`, non-root `rails` user (uid 1000), entrypoint runs `db:prepare`, `CMD` is `./bin/thrust ./bin/rails server`.
-- **The Docker build is broken today.** The build stage copies `package.json` and `yarn.lock` and runs `yarn install --immutable`, but neither file exists in this repo. With no JS toolchain in the app, the `ARG NODE_VERSION`/`ARG YARN_VERSION` lines, the `node-build` download, `corepack enable && yarn set version …`, and both yarn lines are dead weight — remove them before the first deploy.
+- **The Docker build is broken today.** The build stage copies `package.json` and `yarn.lock` and runs `yarn install --immutable`, but neither file exists in this repo. With no JS toolchain in the app, the `ARG NODE_VERSION`/`ARG YARN_VERSION` lines, the `node-build` download, `corepack enable && yarn set version …`, and both yarn lines are dead weight — remove them before the first deploy. That fix is host-blocked: `docker` on this machine is a shim that hangs, so neither the dead lines nor the comments around them can be verified and the comments stay (§1).
 - `BUNDLE_WITHOUT="development"` does not exclude the `development, test` group, so `debug`, `brakeman` and `rubocop-rails-omakase` are installed in the image. Add `test` to `BUNDLE_WITHOUT` if image size matters.
 - Assets precompile in the build stage with `SECRET_KEY_BASE_DUMMY=1`; no Node needed for Propshaft.
 - Solid queue and cable are wired (§10), so deploys get durable jobs and a working position stream; `solid_cache` is still memory. `db:prepare` in the entrypoint builds the queue and cable tables on first boot, so the production Postgres role needs rights on all three databases.
