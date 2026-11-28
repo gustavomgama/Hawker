@@ -36,6 +36,18 @@ class StopTest < ActiveSupport::TestCase
     assert_includes streams.first.at("template").inner_html, "1 on the route"
   end
 
+  test "the route shows who the stop is for and what they asked for" do
+    profile.go_online!
+    stop = Stop.request!(customer_name: "Ana", address: "Rua A 10", items: "Pao e leite")
+
+    streams = capture_turbo_stream_broadcasts("hawker_workspace") { stop.accept! }
+
+    template = streams.first.at("template").inner_html
+    assert_includes template, "Rua A 10"
+    assert_includes template, "Ana"
+    assert_includes template, "Pao e leite"
+  end
+
   test "accepting appends a stop to the route order" do
     profile.go_online!
 
@@ -101,13 +113,15 @@ class StopTest < ActiveSupport::TestCase
     end
   end
 
-  test "the workspace reads every requested customer without a query per stop" do
+  test "the workspace reads every stop's customer without a query per stop" do
     profile.go_online!
     3.times { |i| Stop.request!(customer_name: "Ana #{i}", address: "Rua #{i}") }
+    Stop.requested.each(&:accept!)
 
     ActiveRecord::Base.uncached do
       queries = Prosopite.n_plus_one_queries do
         Stop.workspace_locals[:requests].each { |stop| stop.customer.name }
+        Stop.workspace_locals[:route].each { |stop| stop.customer.name }
       end
 
       assert_empty queries

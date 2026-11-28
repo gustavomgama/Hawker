@@ -16,7 +16,7 @@ class Stop < ApplicationRecord
   after_commit :broadcast_workspace, if: -> { previously_new_record? || saved_change_to_status? }
 
   def self.workspace_locals
-    { requests: requested.includes(:customer).order(:created_at), route: on_route }
+    { requests: requested.includes(:customer).order(:created_at), route: on_route.includes(:customer) }
   end
 
   def self.request!(customer_name:, address:, items: nil, customer_phone: nil)
