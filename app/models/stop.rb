@@ -35,9 +35,9 @@ class Stop < ApplicationRecord
 
     transaction do
       self.status = "accepted"
-      self.sequence = (Stop.on_route.maximum(:sequence) || 0) + 1
       self.accepted_at = Time.current
       save!
+      place_on_route!
     end
   end
 
@@ -67,6 +67,51 @@ class Stop < ApplicationRecord
   end
 
   private
+
+  def place_on_route!
+    ordered = Stop.on_route.where.not(id: id).to_a
+    ordered.insert(insertion_index(ordered), self)
+    ordered.each_with_index { |stop, index| stop.update_column(:sequence, -(index + 1)) }
+    ordered.each_with_index { |stop, index| stop.update_column(:sequence, index + 1) }
+  end
+
+  def insertion_index(route)
+    return route.size unless latitude && longitude
+
+    start = HawkerProfile.instance.last_position
+    return route.size if start.nil?
+
+    previous = start
+    best_index = route.size
+    best_cost = nil
+    route.each_with_index do |stop, index|
+      next unless stop.latitude && stop.longitude
+
+      cost = detour(previous, stop)
+      if best_cost.nil? || cost < best_cost
+        best_index = index
+        best_cost = cost
+      end
+      previous = stop
+    end
+
+    tail = leg_distance(previous, self)
+    return route.size if best_cost.nil? || tail < best_cost
+
+    best_index
+  end
+
+  def detour(from, to)
+    return leg_distance(from, self) if to.nil?
+
+    leg_distance(from, self) + leg_distance(self, to) - leg_distance(from, to)
+  end
+
+  def leg_distance(from, to)
+    across = (to.longitude.to_f - from.longitude.to_f) * Math.cos(from.latitude.to_f * Math::PI / 180)
+    along = to.latitude.to_f - from.latitude.to_f
+    across * across + along * along
+  end
 
   def location_paired
     return if latitude.nil? == longitude.nil?

@@ -55,6 +55,8 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 
 - [x] Let a request carry the customer's coordinates: the hawker route and any ETA need geometry, so `stops.latitude`/`longitude` are nullable decimals with ±90/±180 range and both-or-neither enforced by `Stop` and by three check constraints, `StopsController#create` permits and forwards them, the request form carries hidden `stop[latitude]`/`stop[longitude]` fields plus a one-line hint, and clicking the map the customer screen already draws fills them and leaves a bone-coloured marker, without turning the typed address into an optional field, tests
 
+- [x] Put a new stop where it costs the least detour: accepting always appended to the end of the route, so a request behind the hawker waited out the whole tour; `accept!` now inserts the stop on the leg with the smallest extra travel from `HawkerProfile#last_position` and renumbers the route in two phases, while an unpinned stop, a route with no geometry or a hawker with no position still appends, tests
+
 ## Blocked
 
 * Decided (user): HTTP basic from `HAWKER_USERNAME`/`HAWKER_PASSWORD` **stays**. A password login with `has_secure_password` and a session does not replace it, so that item is dropped from the backlog. Recorded in `AGENTS.md` §12.

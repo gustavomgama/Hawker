@@ -1,0 +1,12 @@
+[   49395ms] [ERROR] WebSocket connection to 'ws://localhost:3001/cable' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://localhost:3001/assets/turbo.min-9fd88cd5.js:27
+[   56832ms] [ERROR] WebSocket connection to 'ws://localhost:3001/cable' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://localhost:3001/assets/turbo.min-9fd88cd5.js:27
+[   65895ms] [ERROR] WebSocket connection to 'ws://localhost:3001/cable' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://localhost:3001/assets/turbo.min-9fd88cd5.js:27
+[   75156ms] [ERROR] WebSocket connection to 'ws://localhost:3001/cable' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://localhost:3001/assets/turbo.min-9fd88cd5.js:27
+[   86275ms] [ERROR] WebSocket connection to 'ws://localhost:3001/cable' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://localhost:3001/assets/turbo.min-9fd88cd5.js:27
+[   98357ms] [ERROR] WebSocket connection to 'ws://localhost:3001/cable' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://localhost:3001/assets/turbo.min-9fd88cd5.js:27
+[  114095ms] [ERROR] WebSocket connection to 'ws://localhost:3001/cable' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://localhost:3001/assets/turbo.min-9fd88cd5.js:27
+[  130755ms] [ERROR] WebSocket connection to 'ws://localhost:3001/cable' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://localhost:3001/assets/turbo.min-9fd88cd5.js:27
+[  150767ms] [ERROR] WebSocket connection to 'ws://localhost:3001/cable' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://localhost:3001/assets/turbo.min-9fd88cd5.js:27
+[  173926ms] [ERROR] WebSocket connection to 'ws://localhost:3001/cable' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://localhost:3001/assets/turbo.min-9fd88cd5.js:27
+[  200315ms] [ERROR] WebSocket connection to 'ws://localhost:3001/cable' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://localhost:3001/assets/turbo.min-9fd88cd5.js:27
+[  228160ms] [ERROR] WebSocket connection to 'ws://localhost:3001/cable' failed: Error in connection establishment: net::ERR_CONNECTION_REFUSED @ http://localhost:3001/assets/turbo.min-9fd88cd5.js:27

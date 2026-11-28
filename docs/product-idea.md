@@ -138,6 +138,10 @@ Because customer ETA does not matter, **the route may reorder freely**: re-optim
 on every accept breaks no promise. That is the biggest simplification this product
 has over ride-hailing.
 
+As built, an accept inserts the stop at the leg with the smallest extra travel from
+the hawker's last known position, so the route is re-optimised one stop at a time; a
+stop nothing places - no pin, no route geometry, no position - lands at the end.
+
 A request and a stop are the same thing in different states. One record moving
 through states, not two tables to keep in sync.
 

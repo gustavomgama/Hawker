@@ -76,6 +76,43 @@ class StopTest < ActiveSupport::TestCase
     assert_equal 2, second.reload.sequence
   end
 
+  test "accepting places a stop where the detour is shortest" do
+    profile.go_online!
+    Position.create!(latitude: -25.4289, longitude: -49.2700)
+
+    far = Stop.request!(customer_name: "Faria", address: "Rua Far", latitude: -25.4289, longitude: -49.2800)
+    far.accept!
+    near = Stop.request!(customer_name: "Neves", address: "Rua Near", latitude: -25.4289, longitude: -49.2750)
+    near.accept!
+
+    assert_equal [ near.id, far.id ], Stop.on_route.pluck(:id)
+    assert_equal [ 1, 2 ], Stop.on_route.pluck(:sequence)
+  end
+
+  test "accepting appends a stop that lies past the whole route" do
+    profile.go_online!
+    Position.create!(latitude: -25.4289, longitude: -49.2700)
+
+    first = Stop.request!(customer_name: "Ana", address: "Rua A", latitude: -25.4289, longitude: -49.2750)
+    first.accept!
+    beyond = Stop.request!(customer_name: "Bia", address: "Rua B", latitude: -25.4289, longitude: -49.2900)
+    beyond.accept!
+
+    assert_equal [ first.id, beyond.id ], Stop.on_route.pluck(:id)
+  end
+
+  test "a stop without a pin lands at the end of the route" do
+    profile.go_online!
+    Position.create!(latitude: -25.4289, longitude: -49.2700)
+
+    pinned = Stop.request!(customer_name: "Ana", address: "Rua A", latitude: -25.4289, longitude: -49.2900)
+    pinned.accept!
+    unpinned = Stop.request!(customer_name: "Bia", address: "Rua B")
+    unpinned.accept!
+
+    assert_equal [ pinned.id, unpinned.id ], Stop.on_route.pluck(:id)
+  end
+
   test "accepting moves a requested stop to accepted" do
     profile.go_online!
     stop = Stop.request!(customer_name: "Ana", address: "Rua A 10")
