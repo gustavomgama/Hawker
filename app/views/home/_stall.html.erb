@@ -2,15 +2,7 @@
   <p class="lamp" aria-hidden="true"></p>
   <h1 class="state"><%= profile.working? ? "Your hawker is working" : "Your hawker is not working" %></h1>
 
-  <% if profile.broadcasting? %>
-    <div id="map" class="map">
-      <%= render "home/map_body", position: last_position %>
-    </div>
-  <% end %>
-
-  <% if profile.working? && last_position %>
-    <p class="last-seen">Last seen at <%= l last_position.created_at, format: :time %></p>
-  <% end %>
+  <%= render "home/live", profile: profile, last_position: last_position %>
 
   <% if profile.working? %>
     <%= form_with url: stops_path, scope: :stop, class: "ask" do |form| %>
@@ -24,9 +16,6 @@
       </label>
       <%= form.hidden_field :latitude %>
       <%= form.hidden_field :longitude %>
-      <% if profile.broadcasting? %>
-        <p class="hint">Tap the map to mark exactly where you are.</p>
-      <% end %>
       <%= form.submit "Ask for a stop", class: "button" %>
     <% end %>
   <% end %>

@@ -1,0 +1,12 @@
+<div id="live" class="live">
+  <% if profile.broadcasting? %>
+    <div id="map" class="map">
+      <%= render "home/map_body", position: last_position %>
+    </div>
+    <p class="hint">Tap the map to mark exactly where you are.</p>
+  <% end %>
+
+  <% if profile.working? && last_position %>
+    <p class="last-seen">Last seen at <%= l last_position.created_at, format: :time %></p>
+  <% end %>
+</div>

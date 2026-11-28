@@ -72,6 +72,7 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     get "/"
 
     assert_select "#map", count: 0
+    assert_select "p.hint", count: 0
   end
 
   test "waits for a position instead of drawing an empty map" do

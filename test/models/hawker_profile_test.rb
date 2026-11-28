@@ -131,10 +131,14 @@ class HawkerProfileTest < ActiveSupport::TestCase
     assert_empty Position.all
   end
 
-  test "pausing does not broadcast the stall" do
+  test "pausing replaces the live region only, so a request being typed survives" do
     profile.go_online!
 
-    assert_empty capture_turbo_stream_broadcasts("hawker_profile") { profile.pause! }
+    paused = capture_turbo_stream_broadcasts("hawker_profile") { profile.pause! }
+    resumed = capture_turbo_stream_broadcasts("hawker_profile") { profile.resume! }
+
+    assert_equal [ "live" ], paused.map { |message| message["target"] }
+    assert_equal [ "live" ], resumed.map { |message| message["target"] }
   end
 
   test "pausing broadcasts the hawker screen so a tab open elsewhere stops offering Pause" do
