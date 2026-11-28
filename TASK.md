@@ -73,6 +73,8 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 
 - [x] Keep an open customer page honest when the hawker pauses: the map was gated on `broadcasting?` but only an availability change rebroadcast the stall, so a pause left a frozen map and a "tap the map" hint on a page the hawker had stopped streaming to; the map, the hint and the last-seen line now live in `#live` (`home/_live`) and `HawkerProfile#broadcast_live` replaces just that region on a `broadcasting` change — skipped when `availability` also changed, so going online still sends one stall — which drops the map and hint on a pause and brings them back on a resume while a half-typed request survives, tests
 
+- [x] Stop printing a timestamp the map has already left: a broadcasting page printed "Last seen at HH:MM" once and a ping replaces the pin but never the text, so a customer watching the hawker move read a time that named a position the map had passed; `home/_live` now prints it only while the hawker is paused, where it is the only position signal and cannot go stale, and a live page shows the map alone, test
+
 ## Blocked
 
 * Decided (user): HTTP basic from `HAWKER_USERNAME`/`HAWKER_PASSWORD` **stays**. A password login with `has_secure_password` and a session does not replace it, so that item is dropped from the backlog. Recorded in `AGENTS.md` §12.

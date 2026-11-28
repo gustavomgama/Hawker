@@ -6,7 +6,7 @@
     <p class="hint">Tap the map to mark exactly where you are.</p>
   <% end %>
 
-  <% if profile.working? && last_position %>
+  <% if profile.working? && !profile.broadcasting? && last_position %>
     <p class="last-seen">Last seen at <%= l last_position.created_at, format: :time %></p>
   <% end %>
 </div>

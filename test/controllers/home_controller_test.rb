@@ -35,13 +35,14 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", "Your hawker is not working"
   end
 
-  test "shows when the position was last recorded" do
+  test "prints no time next to a live map, because no ping would update it" do
     profile.go_online!
     Position.create!(latitude: -25.4284, longitude: -49.2733, created_at: Time.utc(2026, 11, 28, 14, 3))
 
     get "/"
 
-    assert_select "p.last-seen", "Last seen at 14:03"
+    assert_select "#map-canvas", count: 1
+    assert_select "p.last-seen", count: 0
   end
 
   test "shows the last recorded position while paused" do
