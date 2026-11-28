@@ -55,8 +55,10 @@ Start `ruby bin/dev` with `HAWKER_USERNAME` and `HAWKER_PASSWORD` exported, then
 3. Accept it — the stop moves onto the route with the next position number. Arrive
    it, then Fulfil it — it leaves the route.
 4. Decline a request — it leaves the list.
-5. Pause — `/` still says working and keeps `Last seen at`, and `POST /positions`
-   answers `409` while storing nothing. Resume and a ping answers `204`.
+5. Pause — `/` still says working and keeps `Last seen at`. Position pings also stop
+   being stored: `POST /positions` answers `409` and stores nothing while paused,
+   `204` while broadcasting — but only for a caller that sends HTTP basic credentials
+   *and* Rails' CSRF token. A bare `curl` sends no token and answers `422`.
 6. Stop working with a stop on the route — requested stops become `voided`, route
    stops `dropped`, positions are pruned, `Last seen at` disappears, and any open
    customer tab flips to not working without a reload. The form is gone, and a

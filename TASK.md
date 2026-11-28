@@ -29,6 +29,7 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 - [x] The same tab keeps up when the hawker pauses or resumes elsewhere: the `#screen` broadcast also fires on a `broadcasting` change, so the stale `Broadcasting` label and `Pause` button are replaced instead of lying, test
 - [x] Answers reach the other screen too: `Stop`'s `after_commit` broadcasts `#workspace` when a stop is created or its `status` changes, so an accept, decline, arrive or fulfil made elsewhere replaces the stale list instead of leaving a button that answers `409`; the offline cascade publishes nothing because the `#screen` replace removes the target, test
 - [x] The route shows what each stop is for: accepted rows carry the customer's name and items, not just the address, so the hawker knows what to bring on arrival; `workspace_locals` preloads both lists' customers, test
+- [x] Make the `POST /positions` instructions followable: `README` "Try it" step 5 claimed a bare `curl` answers `409`/`204`, but request forgery protection answers `422` to any caller without the page's CSRF token, and `AGENTS.md` §8 now states that instead
 
 ## Blocked
 
