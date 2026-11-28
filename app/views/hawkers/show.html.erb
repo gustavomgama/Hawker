@@ -12,8 +12,10 @@
 
     <%= turbo_stream_from "hawker_workspace" %>
 
-    <div id="workspace" class="workspace">
-      <%= render partial: "workspace", locals: Stop.workspace_locals %>
+    <div aria-live="polite">
+      <div id="workspace" class="workspace">
+        <%= render partial: "workspace", locals: Stop.workspace_locals %>
+      </div>
     </div>
 
     <div class="desk-panel">

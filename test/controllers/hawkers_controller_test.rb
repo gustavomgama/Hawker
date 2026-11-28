@@ -21,6 +21,14 @@ class HawkersControllerTest < ActionDispatch::IntegrationTest
     assert_select "input[name=?][value=?]", "state", "paused"
   end
 
+  test "the working screen announces workspace changes inside a live region that survives the swap" do
+    profile.go_online!
+
+    get hawker_path, headers: hawker_auth
+
+    assert_select "div[aria-live=polite] #workspace"
+  end
+
   test "the working screen listens for requests that arrive while it is open" do
     profile.go_online!
 
