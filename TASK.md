@@ -65,6 +65,8 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 
 - [x] Answer the customer with an ETA: the owner overruled decision 2, so `Stop#eta_minutes` sums the straight lines from `HawkerProfile#last_position` through the pinned stops ahead in `sequence` order to the customer's stop, divides by `PACE_KM_PER_HOUR` and rounds up to a five-minute bucket with a five-minute floor; the accepted card reads `About N min away` and falls back to the stop count when the hawker has no position or the stop has no pin, `Position#broadcast_fix` also rebroadcasts every on-route card on its own `stop_<id>` stream so the number moves with the pin, and the customer's map still draws the hawker alone — no route line, no other pins, tests
 
+- [x] Show the hawker where a waiting request is: a request was an address with no location until it was accepted, so the detour could only be judged after the fact; `hawkers/_workspace` passes the pinned waiting requests as `data-route-map-requests-value` and `route_map_controller.js` draws each as a hollow dashed lamp ring kept out of the polyline, so the map now appears when only a request has a pin and a route can be judged before accepting, test
+
 ## Blocked
 
 * Decided (user): HTTP basic from `HAWKER_USERNAME`/`HAWKER_PASSWORD` **stays**. A password login with `has_secure_password` and a session does not replace it, so that item is dropped from the backlog. Recorded in `AGENTS.md` §12.

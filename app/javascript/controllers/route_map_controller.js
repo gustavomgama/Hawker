@@ -1,13 +1,13 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static values = { here: Array, stops: Array }
+  static values = { here: Array, stops: Array, requests: Array }
 
   async connect() {
-    if (!this.stopsValue.length) return
+    if (!this.stopsValue.length && !this.requestsValue.length) return
 
     const here = this.hereValue.length === 2 ? [ this.hereValue ] : []
-    const points = [ ...here, ...this.stopsValue ]
+    const points = [ ...here, ...this.stopsValue, ...this.requestsValue ]
 
     const L = await import("leaflet")
     this.map = L.map(this.element, {
@@ -23,6 +23,7 @@ export default class extends Controller {
 
     here.forEach((point) => L.circleMarker(point, { radius: 7, weight: 3, color: "#f0b429", fillColor: "#f0b429", fillOpacity: 1 }).addTo(this.map))
     this.stopsValue.forEach((point) => L.circleMarker(point, { radius: 6, weight: 2, color: "#efe7d6", fillColor: "#efe7d6", fillOpacity: 0.9 }).addTo(this.map))
+    this.requestsValue.forEach((point) => L.circleMarker(point, { radius: 6, weight: 2, color: "#f0b429", dashArray: "3 3", fillOpacity: 0 }).addTo(this.map))
 
     if (points.length > 1) {
       L.polyline(points, { color: "#f0b429", weight: 2, opacity: 0.5, dashArray: "6 6" }).addTo(this.map)
