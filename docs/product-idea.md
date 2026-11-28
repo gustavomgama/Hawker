@@ -257,7 +257,9 @@ Rails application with the first product slice in it:
 - `HawkerProfile`, `Stop`, `Customer` and `Position` exist; the availability and stop
   state machines, the customer screen and the hawker workspace are tested.
 - The customer screen shows "Last seen at 14:03" from the newest position whenever the
-  hawker is working, paused included; nothing is shown while offline.
+  hawker is working, paused included; nothing is shown while offline. While broadcasting
+  it also shows where: a passive OpenStreetMap view with the hawker's pin, moved in place
+  by each position ping without a reload, and removed again on pause or going offline.
 - HTTP basic is the hawker's login; customers still have no identity.
 - A request lands on an open hawker screen without a reload: `Stop` broadcasts the
   workspace over Turbo Streams; there is still no push notification to the hawker.

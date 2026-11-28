@@ -54,6 +54,35 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "p.last-seen", "Last seen at 14:03"
   end
 
+  test "draws the hawker on a live map while broadcasting" do
+    profile.go_online!
+    Position.create!(latitude: -25.4284, longitude: -49.2733)
+
+    get "/"
+
+    assert_select "#map-canvas[data-controller=map] #hawker-fix[data-latitude='-25.4284'][data-longitude='-49.2733']"
+    assert_select "a[href='https://www.openstreetmap.org/copyright']"
+  end
+
+  test "draws no map while paused" do
+    profile.go_online!
+    Position.create!(latitude: -25.4284, longitude: -49.2733)
+    profile.pause!
+
+    get "/"
+
+    assert_select "#map", count: 0
+  end
+
+  test "waits for a position instead of drawing an empty map" do
+    profile.go_online!
+
+    get "/"
+
+    assert_select "#map-waiting"
+    assert_select "#map-canvas", count: 0
+  end
+
   test "says nothing about position while offline" do
     Position.create!(latitude: -25.4284, longitude: -49.2733)
 

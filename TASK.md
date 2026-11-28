@@ -51,6 +51,8 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 - [x] Keep a resumed hawker's pings: `PrunePositionsJob` called `Position.delete_all`, so a prune still sitting in the queue when the hawker went back online wiped every ping recorded since and the customer's "Last seen at" line vanished under a hawker who was broadcasting; the job now carries the timestamp it was enqueued with and deletes only the positions recorded up to it, test (mutating the job back to `delete_all` fails it)
 - [x] Move the sample data to Curitiba: the dev seed dataset named São Paulo streets with DDD 11 phones and three São Paulo points, and the tests carried either São Paulo literals or arbitrary `(1, 2)` pings, so the seeds now use Curitiba addresses, DDD 41 numbers and centre coordinates and every test position is a real Curitiba point
 
+- [x] Show the hawker moving on the customer screen: the customer only ever read "Last seen at 14:03", never where, so `Position#broadcast_fix` now replaces a `#hawker-fix` span and, on the first ping of a page that rendered without a map, a `#map-waiting` span that installs a passive Leaflet map of OSM tiles, while `#map` is rendered only while the hawker is broadcasting (paused and offline stay text-only, decision 11), the pin moves without a reload and without touching the request form, and the map re-reads the swapped coordinates through a `MutationObserver` instead of re-initialising Leaflet on every ping, tests
+
 ## Blocked
 
 * Decided (user): HTTP basic from `HAWKER_USERNAME`/`HAWKER_PASSWORD` **stays**. A password login with `has_secure_password` and a session does not replace it, so that item is dropped from the backlog. Recorded in `AGENTS.md` §12.

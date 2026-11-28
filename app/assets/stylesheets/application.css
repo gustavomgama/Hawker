@@ -261,3 +261,41 @@ body {
   display: grid;
   gap: 0.5rem;
 }
+
+.map {
+  height: min(38svh, 18rem);
+  overflow: hidden;
+  border-radius: 2px;
+  background: #0d1a14;
+}
+
+.map-canvas {
+  height: 100%;
+}
+
+.map-canvas .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) saturate(0.5) brightness(0.85);
+}
+
+.map-waiting {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.85rem;
+  color: rgb(239 231 214 / 62%);
+}
+
+.map-credit {
+  position: absolute;
+  inset: auto 0.4rem 0.25rem auto;
+  z-index: 500;
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.65rem;
+}
+
+.map-credit a {
+  color: rgb(239 231 214 / 55%);
+}

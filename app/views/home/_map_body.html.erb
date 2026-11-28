@@ -1,0 +1,8 @@
+<% if position %>
+  <div id="map-canvas" class="map-canvas" data-controller="map">
+    <%= render "home/fix", position: position %>
+    <p class="map-credit"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></p>
+  </div>
+<% else %>
+  <p id="map-waiting" class="map-waiting">Waiting for the hawker to share a position</p>
+<% end %>

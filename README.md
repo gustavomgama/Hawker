@@ -1,8 +1,8 @@
 # Hawker
 
 The storefront of one hawker: a cart, a bicycle, a person on foot. Customers open
-it to see whether their hawker is working, see when the hawker's position was last
-recorded, and ask for a stop. The hawker sees the requests, accepts them, and works
+it to see whether their hawker is working, watch the hawker move on a live map while
+broadcasting, and ask for a stop. The hawker sees the requests, accepts them, and works
 a route.
 
 One hawker per deployment. No marketplace, no second seller, no customer ETA, no
