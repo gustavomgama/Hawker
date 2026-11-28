@@ -1,6 +1,6 @@
 class HawkerProfile < ApplicationRecord
   after_update_commit :broadcast_stall, if: -> { saved_change_to_availability? }
-  after_update_commit :broadcast_screen, if: -> { saved_change_to_availability? }
+  after_update_commit :broadcast_screen, if: -> { saved_change_to_availability? || saved_change_to_broadcasting? }
   after_update_commit :prune_positions, if: -> { saved_change_to_availability? && !working? }
 
   def self.instance

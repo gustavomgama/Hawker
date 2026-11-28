@@ -104,4 +104,14 @@ class HawkerProfileTest < ActiveSupport::TestCase
 
     assert_empty capture_turbo_stream_broadcasts("hawker_profile") { profile.pause! }
   end
+
+  test "pausing broadcasts the hawker screen so a tab open elsewhere stops offering Pause" do
+    profile.go_online!
+
+    stream = capture_turbo_stream_broadcasts("hawker_screen") { profile.pause! }
+
+    assert_equal 1, stream.size
+    assert_equal "replace", stream.first["action"]
+    assert_equal "screen", stream.first["target"]
+  end
 end
