@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_28_200100) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_28_210100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -28,7 +28,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_200100) do
     t.boolean "broadcasting", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.check_constraint "availability::text = ANY (ARRAY['online'::character varying::text, 'offline'::character varying::text])", name: "hawker_profiles_availability_check"
+    t.check_constraint "availability::text = ANY (ARRAY['online'::character varying, 'offline'::character varying]::text[])", name: "hawker_profiles_availability_check"
   end
 
   create_table "positions", force: :cascade do |t|
@@ -37,6 +37,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_200100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["created_at"], name: "index_positions_on_created_at"
+    t.check_constraint "latitude >= '-90'::integer::numeric AND latitude <= 90::numeric", name: "positions_latitude_range_check"
+    t.check_constraint "longitude >= '-180'::integer::numeric AND longitude <= 180::numeric", name: "positions_longitude_range_check"
   end
 
   create_table "stops", force: :cascade do |t|
@@ -50,10 +52,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_28_200100) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["customer_id"], name: "index_stops_on_customer_id"
-    t.index ["sequence"], name: "index_stops_on_sequence", unique: true, where: "((status)::text = ANY (ARRAY[('accepted'::character varying)::text, ('arrived'::character varying)::text]))"
+    t.index ["sequence"], name: "index_stops_on_sequence", unique: true, where: "((status)::text = ANY ((ARRAY['accepted'::character varying, 'arrived'::character varying])::text[]))"
     t.index ["status", "sequence"], name: "index_stops_on_status_and_sequence"
     t.index ["status"], name: "index_stops_on_status"
-    t.check_constraint "status::text = ANY (ARRAY['requested'::character varying::text, 'accepted'::character varying::text, 'arrived'::character varying::text, 'fulfilled'::character varying::text, 'declined'::character varying::text, 'expired'::character varying::text, 'voided'::character varying::text, 'dropped'::character varying::text])", name: "stops_status_check"
+    t.check_constraint "status::text = ANY (ARRAY['requested'::character varying, 'accepted'::character varying, 'arrived'::character varying, 'fulfilled'::character varying, 'declined'::character varying, 'expired'::character varying, 'voided'::character varying, 'dropped'::character varying]::text[])", name: "stops_status_check"
   end
 
   add_foreign_key "stops", "customers"
