@@ -23,6 +23,7 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 - [x] A request with a blank name or address is refused with a customer-readable `alert` instead of the bare `422` Rails returns, and writes nothing, test
 - [x] Stop `README.md` quoting a test count that drifts: the gate section now points at `AGENTS.md` §4 for expected output
 - [x] The layout declares the page language: `<html lang="<%= I18n.locale %>">`, test
+- [x] The customer stall flip is spoken to assistive tech: `home/index` wraps the `#stall` broadcast target in a stable `aria-live="polite"` div, so a hawker going online or offline announces instead of silently replacing an unmonitored node, test
 
 ## Blocked
 

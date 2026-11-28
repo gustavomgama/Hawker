@@ -10,6 +10,12 @@ class HomeControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1", "Your hawker is working"
   end
 
+  test "announces the stall state inside a live region that outlives the swap" do
+    get "/"
+
+    assert_select "div[aria-live=polite] main#stall"
+  end
+
   test "subscribes to the stall stream" do
     get "/"
 
