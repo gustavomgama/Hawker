@@ -32,6 +32,7 @@ Ordered. One unchecked item per loop iteration. Procedure: `docs/loop-prompt.md`
 - [x] Make the `POST /positions` instructions followable: `README` "Try it" step 5 claimed a bare `curl` answers `409`/`204`, but request forgery protection answers `422` to any caller without the page's CSRF token, and `AGENTS.md` §8 now states that instead
 
 - [x] Guard the paused half of decision 5: a paused hawker still takes a request and keeps the accepted route, so pausing the map can never be mistaken for going offline, test
+- [x] Delete `app/javascript/controllers/hello_controller.js`: no view carries `data-controller` or `data-action`, so the scaffolding controller was dead weight; Stimulus and Turbo stay wired and both screens load with zero console errors and zero 4xx
 
 ## Blocked
 
