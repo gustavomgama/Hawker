@@ -36,6 +36,32 @@ class Stop < ApplicationRecord
     { requests: requests, route: route, last_position: last_position, detours: detours, proposals: proposals }
   end
 
+  def self.eta_minutes_from(position)
+    minutes = {}
+    return minutes if position.nil?
+
+    previous = position
+    km = 0.0
+    on_route.each do |stop|
+      next if stop.latitude.nil? || stop.longitude.nil?
+
+      km += km_between(previous, stop)
+      minutes[stop.id] = [ (km / PACE_KM_PER_HOUR * 12).ceil * 5, 5 ].max
+      previous = stop
+    end
+    minutes
+  end
+
+  def self.km_between(from, to)
+    Math.sqrt(leg_distance(from, to)) * KM_PER_DEGREE
+  end
+
+  def self.leg_distance(from, to)
+    across = (to.longitude.to_f - from.longitude.to_f) * Math.cos(from.latitude.to_f * Math::PI / 180)
+    along = to.latitude.to_f - from.latitude.to_f
+    across * across + along * along
+  end
+
   def self.request!(customer_name:, address:, latitude: nil, longitude: nil)
     raise Unavailable, "the hawker is not working" unless HawkerProfile.instance.working?
 
@@ -95,21 +121,9 @@ class Stop < ApplicationRecord
   end
 
   def eta_minutes
-    return if sequence.nil? || latitude.nil? || longitude.nil?
+    return if sequence.nil?
 
-    previous = HawkerProfile.instance.last_position
-    return if previous.nil?
-
-    km = 0.0
-    Stop.on_route.where("sequence < ?", sequence).each do |stop|
-      next if stop.latitude.nil? || stop.longitude.nil?
-
-      km += km_between(previous, stop)
-      previous = stop
-    end
-    km += km_between(previous, self)
-
-    [ (km / PACE_KM_PER_HOUR * 12).ceil * 5, 5 ].max
+    Stop.eta_minutes_from(HawkerProfile.instance.last_position)[id]
   end
 
   def detour_km(route, start = HawkerProfile.instance.last_position)
@@ -117,8 +131,8 @@ class Stop < ApplicationRecord
     return if legs.nil?
 
     before, after = legs
-    extra = km_between(before, self)
-    extra += km_between(self, after) - km_between(before, after) if after
+    extra = Stop.km_between(before, self)
+    extra += Stop.km_between(self, after) - Stop.km_between(before, after) if after
 
     (extra * 10).ceil / 10.0
   end
@@ -175,26 +189,16 @@ class Stop < ApplicationRecord
       previous = stop
     end
 
-    tail = leg_distance(previous, self)
+    tail = Stop.leg_distance(previous, self)
     return route.size if best_cost.nil? || tail < best_cost
 
     best_index
   end
 
   def detour(from, to)
-    return leg_distance(from, self) if to.nil?
+    return Stop.leg_distance(from, self) if to.nil?
 
-    leg_distance(from, self) + leg_distance(self, to) - leg_distance(from, to)
-  end
-
-  def leg_distance(from, to)
-    across = (to.longitude.to_f - from.longitude.to_f) * Math.cos(from.latitude.to_f * Math::PI / 180)
-    along = to.latitude.to_f - from.latitude.to_f
-    across * across + along * along
-  end
-
-  def km_between(from, to)
-    Math.sqrt(leg_distance(from, to)) * KM_PER_DEGREE
+    Stop.leg_distance(from, self) + Stop.leg_distance(self, to) - Stop.leg_distance(from, to)
   end
 
   def location_paired

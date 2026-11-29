@@ -425,6 +425,23 @@ class StopTest < ActiveSupport::TestCase
     assert_equal 15, mine.reload.eta_minutes
   end
 
+  test "computes every estimate on the route in one pass" do
+    profile.go_online!
+    Position.create!(latitude: 0, longitude: 0)
+    ahead = Stop.request!(customer_name: "Bia", address: "Rua B 20", latitude: 0, longitude: 0.009)
+    mine = Stop.request!(customer_name: "Ana", address: "Rua A 10", latitude: 0, longitude: 0.018)
+    unpinned = Stop.request!(customer_name: "Caio", address: "Rua C 30")
+    ahead.accept!
+    mine.accept!
+    unpinned.accept!
+
+    minutes = Stop.eta_minutes_from(HawkerProfile.instance.last_position)
+
+    assert_equal({ ahead.id => 10, mine.id => 15 }, minutes)
+    assert_equal minutes[mine.id], mine.eta_minutes
+    assert_empty Stop.eta_minutes_from(nil)
+  end
+
   test "gives no estimate without a position or a pin" do
     profile.go_online!
     pinned = Stop.request!(customer_name: "Ana", address: "Rua A 10", latitude: 0, longitude: 0.009)

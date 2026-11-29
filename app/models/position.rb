@@ -11,6 +11,11 @@ class Position < ApplicationRecord
 
     broadcast_replace_to "hawker_profile", target: "hawker-fix", partial: "home/fix", locals: { position: self }
     broadcast_replace_to "hawker_profile", target: "map-waiting", partial: "home/map_body", locals: { position: self }
-    Stop.on_route.each(&:broadcast_stop_card)
+
+    before = Stop.eta_minutes_from(Position.where.not(id: id).order(:created_at, :id).last)
+    after = Stop.eta_minutes_from(self)
+    Stop.on_route.each do |stop|
+      stop.broadcast_stop_card if before[stop.id] != after[stop.id]
+    end
   end
 end
