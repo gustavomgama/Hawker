@@ -114,6 +114,37 @@ class HawkersControllerTest < ActionDispatch::IntegrationTest
     assert_select "#workspace ol.route li:nth-child(2)", /Rua A 10/
   end
 
+  test "a route stop says how long until the hawker reaches it" do
+    profile.go_online!
+    Position.create!(latitude: 0, longitude: 0)
+    ana = Stop.request!(customer_name: "Ana", address: "Rua A", latitude: 0, longitude: 0.01)
+    ana.accept!
+    bo = Stop.request!(customer_name: "Bo", address: "Rua B", latitude: 0, longitude: 0.03)
+    bo.accept!
+
+    get hawker_path, headers: hawker_auth
+
+    assert_select "#route_stop_#{ana.id} span[data-eta='#{ana.id}']", text: "10"
+    assert_select "#route_stop_#{bo.id} span[data-eta='#{bo.id}']", text: "20"
+    assert_select "div[data-controller=route-map]" do |maps|
+      assert_equal "[#{ana.id},#{bo.id}]", maps.first["data-route-map-ids-value"]
+    end
+  end
+
+  test "a route stop without a pin says nothing about time" do
+    profile.go_online!
+    Position.create!(latitude: 0, longitude: 0)
+    pinned = Stop.request!(customer_name: "Ana", address: "Rua A", latitude: 0, longitude: 0.01)
+    unpinned = Stop.request!(customer_name: "Bo", address: "Rua B")
+    pinned.accept!
+    unpinned.accept!
+
+    get hawker_path, headers: hawker_auth
+
+    assert_select "#route_stop_#{pinned.id} span[data-eta]", text: "10"
+    assert_select "#route_stop_#{unpinned.id} span[data-eta]", count: 0
+  end
+
   test "a waiting request says what accepting it adds to the route" do
     profile.go_online!
     Position.create!(latitude: 0, longitude: 0)

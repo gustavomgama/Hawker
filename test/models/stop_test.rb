@@ -442,6 +442,18 @@ class StopTest < ActiveSupport::TestCase
     assert_empty Stop.eta_minutes_from(nil)
   end
 
+  test "the workspace carries the estimate to every pinned stop" do
+    profile.go_online!
+    Position.create!(latitude: 0, longitude: 0)
+    ahead = Stop.request!(customer_name: "Bia", address: "Rua B 20", latitude: 0, longitude: 0.009)
+    mine = Stop.request!(customer_name: "Ana", address: "Rua A 10", latitude: 0, longitude: 0.018)
+    Stop.request!(customer_name: "Caio", address: "Rua C 30")
+    ahead.accept!
+    mine.accept!
+
+    assert_equal({ ahead.id => 10, mine.id => 15 }, Stop.workspace_locals[:etas])
+  end
+
   test "gives no estimate without a position or a pin" do
     profile.go_online!
     pinned = Stop.request!(customer_name: "Ana", address: "Rua A 10", latitude: 0, longitude: 0.009)

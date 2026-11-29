@@ -3,9 +3,10 @@ import { Controller } from "@hotwired/stimulus"
 const LINE = { color: "#f0b429", weight: 2, opacity: 0.5, dashArray: "6 6" }
 const PROPOSAL = { color: "#f0b429", weight: 1, opacity: 0.3, dashArray: "2 6" }
 const KM_PER_DEGREE = 111
+const PACE_KM_PER_HOUR = 10
 
 export default class extends Controller {
-  static values = { here: Array, stops: Array, numbers: Array, requests: Array, proposals: Array }
+  static values = { here: Array, stops: Array, numbers: Array, ids: Array, requests: Array, proposals: Array }
 
   async connect() {
     if (!this.stopsValue.length && !this.requestsValue.length && !this.hereValue.length) return
@@ -69,6 +70,25 @@ export default class extends Controller {
       const node = this.element.closest("#workspace")?.querySelector(`[data-detour="${id}"]`)
       if (node) node.textContent = this.detour(points)
     })
+
+    this.writeEtas()
+  }
+
+  writeEtas() {
+    if (!this.here) return
+
+    let km = 0
+    let previous = this.here
+    this.stopsValue.forEach((point, index) => {
+      km += this.between(previous, point)
+      previous = point
+      const node = this.element.closest("#workspace")?.querySelector(`[data-eta="${this.idsValue[index]}"]`)
+      if (node) node.textContent = this.minutes(km)
+    })
+  }
+
+  minutes(km) {
+    return Math.max(Math.ceil(km / PACE_KM_PER_HOUR * 12) * 5, 5)
   }
 
   detour([ before, request, after ]) {

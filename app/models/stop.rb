@@ -25,24 +25,25 @@ class Stop < ApplicationRecord
     last_position = HawkerProfile.instance.last_position
     route = on_route.includes(:customer)
     requests = requested.includes(:customer).order(:created_at)
-    pinned = route.to_a
+    route_stops = route.to_a
+    etas = eta_minutes_from(last_position, route_stops)
     detours = {}
     proposals = []
     requests.each do |stop|
-      detours[stop.id] = stop.detour_km(pinned, last_position)
-      points = stop.detour_points(pinned, last_position)
+      detours[stop.id] = stop.detour_km(route_stops, last_position)
+      points = stop.detour_points(route_stops, last_position)
       proposals << { id: stop.id, points: points } if points
     end
-    { requests: requests, route: route, last_position: last_position, detours: detours, proposals: proposals }
+    { requests: requests, route: route, last_position: last_position, detours: detours, proposals: proposals, etas: etas }
   end
 
-  def self.eta_minutes_from(position)
+  def self.eta_minutes_from(position, stops = on_route)
     minutes = {}
     return minutes if position.nil?
 
     previous = position
     km = 0.0
-    on_route.each do |stop|
+    stops.each do |stop|
       next if stop.latitude.nil? || stop.longitude.nil?
 
       km += km_between(previous, stop)

@@ -28,11 +28,12 @@
 <% pinned_route = route.select { |stop| stop.latitude } %>
 <% pins = pinned_route.map { |stop| [ stop.latitude.to_f, stop.longitude.to_f ] } %>
 <% numbers = pinned_route.map(&:sequence) %>
+<% ids = pinned_route.map(&:id) %>
 <% request_pins = requests.filter_map { |stop| [ stop.latitude.to_f, stop.longitude.to_f ] if stop.latitude } %>
 <% here = last_position ? [ last_position.latitude.to_f, last_position.longitude.to_f ] : [] %>
 <% if here.any? || pins.any? || request_pins.any? %>
   <div class="map">
-    <div class="map-canvas" data-controller="route-map" data-route-map-here-value="<%= here.to_json %>" data-route-map-stops-value="<%= pins.to_json %>" data-route-map-numbers-value="<%= numbers.to_json %>" data-route-map-requests-value="<%= request_pins.to_json %>" data-route-map-proposals-value="<%= proposals.to_json %>">
+    <div class="map-canvas" data-controller="route-map" data-route-map-here-value="<%= here.to_json %>" data-route-map-stops-value="<%= pins.to_json %>" data-route-map-numbers-value="<%= numbers.to_json %>" data-route-map-ids-value="<%= ids.to_json %>" data-route-map-requests-value="<%= request_pins.to_json %>" data-route-map-proposals-value="<%= proposals.to_json %>">
       <p class="map-credit"><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a></p>
     </div>
   </div>
@@ -50,6 +51,9 @@
         <div class="route-body">
           <p class="route-address"><%= stop.address %></p>
           <p class="stop-detail"><%= stop.customer.name %></p>
+          <% if (eta = etas[stop.id]) %>
+            <p class="stop-detail">about <span data-eta="<%= stop.id %>"><%= eta %></span> min</p>
+          <% end %>
           <%= form_with url: stop_path(stop), method: :patch, class: "control" do |form| %>
             <%= form.hidden_field :state, value: stop.status == "arrived" ? "fulfilled" : "arrived" %>
             <% if stop.status == "arrived" %>
