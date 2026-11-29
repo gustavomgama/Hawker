@@ -7,7 +7,7 @@ export default class extends Controller {
   static values = { here: Array, stops: Array, numbers: Array, requests: Array, proposals: Array }
 
   async connect() {
-    if (!this.stopsValue.length && !this.requestsValue.length) return
+    if (!this.stopsValue.length && !this.requestsValue.length && !this.hereValue.length) return
 
     const L = await import("leaflet")
     if (!this.element.isConnected) return

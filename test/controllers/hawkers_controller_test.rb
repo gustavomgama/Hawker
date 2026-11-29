@@ -197,7 +197,42 @@ class HawkersControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test "the map only appears once a stop on the route has a pin" do
+  test "the map shows the hawker alone when no stop on it has a pin" do
+    profile.go_online!
+    Position.create!(latitude: -25.4289, longitude: -49.27)
+    Stop.request!(customer_name: "Ana", address: "Rua A 10").accept!
+
+    get hawker_path, headers: hawker_auth
+
+    assert_select "div[data-controller=route-map]" do |maps|
+      assert_equal "[-25.4289,-49.27]", maps.first["data-route-map-here-value"]
+      assert_equal "[]", maps.first["data-route-map-stops-value"]
+    end
+    assert_select "#workspace p.hint", "1 stop has no pin"
+  end
+
+  test "the pin hint counts every stop on the screen without one" do
+    profile.go_online!
+    Position.create!(latitude: -25.4289, longitude: -49.27)
+    Stop.request!(customer_name: "Ana", address: "Rua A 10").accept!
+    Stop.request!(customer_name: "Bo", address: "Rua B 20")
+    Stop.request!(customer_name: "Bia", address: "Rua C 30", latitude: -25.44, longitude: -49.28)
+
+    get hawker_path, headers: hawker_auth
+
+    assert_select "#workspace p.hint", "2 stops have no pin"
+  end
+
+  test "every pinned stop leaves nothing to say about pins" do
+    profile.go_online!
+    Stop.request!(customer_name: "Ana", address: "Rua A 10", latitude: -25.44, longitude: -49.28).accept!
+
+    get hawker_path, headers: hawker_auth
+
+    assert_select "#workspace p.hint", count: 0
+  end
+
+  test "the map stays away when neither the hawker nor a stop has a pin" do
     profile.go_online!
     Stop.request!(customer_name: "Ana", address: "Rua A 10").accept!
 
