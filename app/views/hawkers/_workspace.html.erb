@@ -8,7 +8,7 @@
         <p class="request-address"><%= stop.address %></p>
         <p class="stop-detail"><%= stop.customer.name %></p>
         <% if (detour = detours[stop.id]) %>
-          <p class="stop-detail">adds <%= detour %> km</p>
+          <p class="stop-detail">adds <span data-detour="<%= stop.id %>"><%= detour %></span> km</p>
         <% end %>
         <div class="request-actions">
           <%= form_with url: stop_path(stop), method: :patch, class: "control" do |form| %>

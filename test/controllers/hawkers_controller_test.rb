@@ -188,13 +188,16 @@ class HawkersControllerTest < ActionDispatch::IntegrationTest
     profile.go_online!
     Position.create!(latitude: 0, longitude: 0)
     Stop.request!(customer_name: "Ana", address: "Rua A", latitude: 0, longitude: 0.01).accept!
-    Stop.request!(customer_name: "Bo", address: "Rua B", latitude: 0.02, longitude: 0.01)
+    request = Stop.request!(customer_name: "Bo", address: "Rua B", latitude: 0.02, longitude: 0.01)
 
     get hawker_path, headers: hawker_auth
 
     assert_select "div[data-controller=route-map]" do |maps|
-      assert_equal "[[[0.0,0.01],[0.02,0.01]]]", maps.first["data-route-map-proposals-value"]
+      proposals = JSON.parse(maps.first["data-route-map-proposals-value"])
+
+      assert_equal [ { "id" => request.id, "points" => [ [ 0.0, 0.01 ], [ 0.02, 0.01 ] ] } ], proposals
     end
+    assert_select "span[data-detour='#{request.id}']", text: "2.3"
   end
 
   test "the map shows the hawker alone when no stop on it has a pin" do

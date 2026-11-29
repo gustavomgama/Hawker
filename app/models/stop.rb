@@ -30,7 +30,7 @@ class Stop < ApplicationRecord
     requests.each do |stop|
       detours[stop.id] = stop.detour_km(pinned, last_position)
       points = stop.detour_points(pinned, last_position)
-      proposals << points if points
+      proposals << { id: stop.id, points: points } if points
     end
     { requests: requests, route: route, last_position: last_position, detours: detours, proposals: proposals }
   end

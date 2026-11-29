@@ -2,6 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 const LINE = { color: "#f0b429", weight: 2, opacity: 0.5, dashArray: "6 6" }
 const PROPOSAL = { color: "#f0b429", weight: 1, opacity: 0.3, dashArray: "2 6" }
+const KM_PER_DEGREE = 111
 
 export default class extends Controller {
   static values = { here: Array, stops: Array, numbers: Array, requests: Array, proposals: Array }
@@ -28,7 +29,7 @@ export default class extends Controller {
     if (this.here) this.hereMarker = this.mark(this.here)
     this.stopsValue.forEach((point, index) => this.dot(point, this.numbersValue[index]))
     this.requestsValue.forEach((point) => this.ring(point))
-    this.proposals = this.proposalsValue.map((points) => ({ points, line: L.polyline(points, PROPOSAL).addTo(this.map) }))
+    this.proposals = this.proposalsValue.map(({ id, points }) => ({ id, points, line: L.polyline(points, PROPOSAL).addTo(this.map) }))
 
     const route = this.route()
     if (route.length > 1) this.polyline = L.polyline(route, LINE).addTo(this.map)
@@ -58,8 +59,31 @@ export default class extends Controller {
     else if (route.length > 1) this.polyline = this.L.polyline(route, LINE).addTo(this.map)
 
     this.rebase(previous)
+    this.write()
 
     if (!this.view?.contains(this.here)) this.frame()
+  }
+
+  write() {
+    this.proposals.forEach(({ id, points }) => {
+      const node = this.element.closest("#workspace")?.querySelector(`[data-detour="${id}"]`)
+      if (node) node.textContent = this.detour(points)
+    })
+  }
+
+  detour([ before, request, after ]) {
+    const extra = after
+      ? this.between(before, request) + this.between(request, after) - this.between(before, after)
+      : this.between(before, request)
+
+    return (Math.ceil(extra * 10) / 10).toFixed(1)
+  }
+
+  between([ fromLat, fromLong ], [ toLat, toLong ]) {
+    const across = (toLong - fromLong) * Math.cos(fromLat * Math.PI / 180)
+    const along = toLat - fromLat
+
+    return Math.sqrt(across * across + along * along) * KM_PER_DEGREE
   }
 
   rebase(previous) {

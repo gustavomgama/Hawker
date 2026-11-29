@@ -187,11 +187,14 @@ class StopTest < ActiveSupport::TestCase
     profile.go_online!
     Position.create!(latitude: 0, longitude: 0)
     Stop.request!(customer_name: "Ana", address: "Rua A", latitude: 0, longitude: 0.01).accept!
-    Stop.request!(customer_name: "Bo", address: "Rua B", latitude: 0.02, longitude: 0.01)
-    Stop.request!(customer_name: "Bia", address: "Rua C", latitude: -0.02, longitude: 0.01)
+    bo = Stop.request!(customer_name: "Bo", address: "Rua B", latitude: 0.02, longitude: 0.01)
+    bia = Stop.request!(customer_name: "Bia", address: "Rua C", latitude: -0.02, longitude: 0.01)
     Stop.request!(customer_name: "Caio", address: "Rua D")
 
-    assert_equal 2, Stop.workspace_locals[:proposals].size
+    proposals = Stop.workspace_locals[:proposals]
+
+    assert_equal 2, proposals.size
+    assert_equal [ bo.id, bia.id ].sort, proposals.map { |proposal| proposal[:id] }.sort
   end
 
   test "a stop without a pin lands at the end of the route" do
