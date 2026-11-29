@@ -2,10 +2,14 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   async connect() {
+    if (!this.fix()) return
+
+    const L = await import("leaflet")
+    if (!this.element.isConnected) return
+
     const fix = this.fix()
     if (!fix) return
 
-    const L = await import("leaflet")
     this.map = L.map(this.element, {
       zoomControl: false,
       attributionControl: false,
