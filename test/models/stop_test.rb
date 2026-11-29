@@ -3,6 +3,23 @@ require "turbo/broadcastable/test_helper"
 
 class StopTest < ActiveSupport::TestCase
   include Turbo::Broadcastable::TestHelper
+  include ActiveJob::TestHelper
+
+  test "a request without a pin is sent for geocoding" do
+    profile.go_online!
+
+    assert_enqueued_with(job: PinStopJob) do
+      Stop.request!(customer_name: "Ana", address: "Rua Trajano Reis, 336")
+    end
+  end
+
+  test "a request that carries a pin is not sent for geocoding" do
+    profile.go_online!
+
+    assert_no_enqueued_jobs(only: PinStopJob) do
+      Stop.request!(customer_name: "Ana", address: "Rua Trajano Reis, 336", latitude: -25.4243, longitude: -49.2740)
+    end
+  end
 
   test "broadcasts the customer's card when the stop changes" do
     profile.go_online!

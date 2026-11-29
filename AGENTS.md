@@ -62,8 +62,8 @@ Run in this order; cheapest first. Each is expected to pass with the stated outp
 | `bundle check` | `Gemfile.lock` satisfies every Gemfile constraint; no drift or unresolved gems | `The Gemfile's dependencies are satisfied` |
 | `ruby bin/rails zeitwerk:check` | autoloading/eager-load integrity, catches misplaced or misnamed files | `All is good!` |
 | `ruby bin/rails db:test:prepare`, `ruby bin/rails db:migrate`, then `git diff --exit-code -- db/schema.rb` | `db/schema.rb` is what `db/migrate` produces; a migration without its schema update fails here | empty diff, exit `0` |
-| `ruby bin/rubocop` | omakase style | `56 files inspected, no offenses detected` (count grows) |
-| `ruby bin/rails test` | domain rules and state transitions | `127 runs, 416 assertions, 0 failures` (counts grow) |
+| `ruby bin/rubocop` | omakase style | `60 files inspected, no offenses detected` (count grows) |
+| `ruby bin/rails test` | domain rules and state transitions | `137 runs, 436 assertions, 0 failures` (counts grow) |
 | `ruby bin/brakeman --no-pager` | security static analysis | `No warnings found`, exit `0` |
 | `ruby bin/bundler-audit check --update` | CVEs against `Gemfile.lock` via ruby-advisory-db | `No vulnerabilities found` |
 | `ruby bin/importmap audit` | vulnerable pinned JS packages | `No vulnerable packages found` |
@@ -153,6 +153,7 @@ with a process manager instead of bolting onto the current script.
 - `positions` is append-only: `latitude`/`longitude` decimals with the range enforced in the model and by a check constraint, `created_at` is the recorded time and is indexed. `PrunePositionsJob` deletes only the positions recorded up to the timestamp it was enqueued with, so a prune that runs after the hawker resumed cannot wipe the pings sent since; `HawkerProfile`'s `after_update_commit` enqueues it with `Time.current` when availability leaves `online` — retention is exactly "until the hawker goes offline".
 - `broadcasting` cannot be on while the hawker is offline: `HawkerProfile` validates it and `hawker_profiles` carries the matching check constraint (`broadcasting = false OR availability = 'online'`), so a hand-written value cannot make `PositionsController` accept pings for a hawker the customer screen says is not working. Pausing still leaves `availability` at `online`, which is why the two columns stay separate.
 - `stops.latitude`/`longitude` are nullable decimals, written from the pin the customer drops on the map. They are optional on purpose: the map is drawn only while the hawker is broadcasting, so a request sent while paused has no geometry and stage 3 must handle it. `Stop` validates both-or-neither and the ±90/±180 range, and `stops` carries the matching check constraints (`stops_latitude_range_check`, `stops_longitude_range_check`, `stops_location_pair_check`), so half a pin cannot be stored even by a hand-written update.
+- A stop created without a pin is geocoded from its typed address by `PinStopJob`, never on the request path: `Stop`'s `after_commit on: :create` enqueues it only while both coordinates are nil, and the job writes `latitude`/`longitude` with `update!` only when a lookup hits, so a request is stored instantly and gains geometry a second later. `Geocode` (`lib/geocode.rb`) is one `Net::HTTP` call to Nominatim with a `User-Agent`, and — when the hawker has a last position — a `viewbox` of ±0.15° around it with `bounded: 1`, so an ambiguous address resolves inside the working area or not at all. No match, a refused or slow request, or a non-JSON body returns `nil` and leaves the stop pinless behind the "N stops have no pin" hint; no gem, no key, no retry, no throttle. `Stop#broadcast_changes` also fires on `saved_change_to_latitude?`, so the filled pin reaches an open `#workspace` and the customer's `#stop-card` without a reload.
 - `strong_migrations` is installed and guards `db:migrate` in every environment: it raises on operations that lock a table or rewrite it unsafely. Never disable it to push a migration through — split the migration instead.
 
 ---
@@ -216,6 +217,7 @@ and `ruby bin/rails solid_cache:install`.
 Job rules:
 
 - Idempotent. A job may run twice; use a natural key or `find_or_create_by`.
+- `PinStopJob` is the one job a customer action depends on: a pinless request is stored with no geometry and painted without it, so a slow or refused Nominatim lookup degrades a row, never the submission. It needs the same production worker as `PrunePositionsJob` (`bin/jobs`, or `SOLID_QUEUE_IN_PUMA=1`); with no worker a pinless request stays pinless until someone runs the job by hand.
 - Small arguments. Pass GlobalID records (`record`) or scalars, never large objects or files.
 - `retry_on` with exponential backoff for transient failures; `discard_on` for permanent ones. Never retry on argument errors.
 - `limits_concurrency` for anything hitting a rate-limited external API.
@@ -261,6 +263,18 @@ inside the gate. Transactional tests, no fixtures yet: each test builds what it 
   step in `bin/ci`, so a fresh clone needs no manual setup.
 - `test/test_helper.rb` exposes `profile`, the singleton `HawkerProfile`. Use it
   instead of `HawkerProfile.instance` in tests.
+- The same helper's `setup` puts that singleton back to `offline`/not broadcasting
+  before every test, because the row survives between runs (a browser proof against
+  `hawker_test` used to leave it online and fail an unrelated test). Rows a proof
+  created are not rolled back either: delete them by hand (`Stop.delete_all`,
+  `Customer.delete_all`, `Position.delete_all`) before the gate.
+- Minitest 6 shipped no `minitest/mock`, so `stub` does not exist. Use
+  `with_stub(Geocode, :coordinates, [-25.4, -49.2])` from `test_helper.rb`; it
+  re-defines the singleton method and restores the original in `ensure`. Pass a
+  `->(*) { raise … }` lambda when the call must not happen.
+- The test environment's job adapter is `:test`, so an enqueued `PinStopJob` never
+  runs in the suite and never reaches the network; test the job with
+  `PinStopJob.perform_now(stop)` and a stubbed `Geocode`.
 - Test the boundary, not the framework: model rules, state transitions, controller
   status. Never assert Rails' own behavior.
 - Fixtures over factories until a second test needs the same graph.
@@ -332,6 +346,10 @@ inside the gate. Transactional tests, no fixtures yet: each test builds what it 
 | Check constraint or partial index written `IN (...)` on a string column | not a `db/schema.rb` fixed point: the dump prints `= ANY (ARRAY[...]::text[])`, and executing that text stores a differently cast expression, so the schema step diff shows its own dump | write the predicate as `col = 'a' OR col = 'b'`; `BETWEEN` over a numeric column round-trips unchanged |
 | New file under `vendor/assets/` | Propshaft globs its load path at boot, so a dev server started before `vendor/assets/stylesheets/` existed resolves `stylesheet_link_tag "leaflet"` to `Propshaft::MissingAssetError` (500 on every page) and a 404 on the asset itself; `to_prepare` does not re-glob a directory that did not exist | restart that server once after adding the first vendored asset; a fresh boot finds it, `bin/ci` is unaffected |
 | A broadcast target id on a wrapper the broadcast replaces | the replace sends the partial, so the wrapper and its id are gone after the first message and every later broadcast lands nowhere while the page looks fine | put the target id on the partial root (`#stop-card` on `home/_stop`, `#workspace` on `hawkers/_workspace`), never on a wrapper in the caller; `test/models/stop_test.rb` asserts both |
+| Nominatim `viewbox` without `bounded` | it is only a hint: three Curitiba addresses came back pinned in Sorocaba, São Paulo and Portugal, 100+ km outside the area | always send `bounded: 1` beside the `viewbox`; a lookup with no match inside the box must return nothing, because a pin in the wrong city is worse than the "N stops have no pin" hint |
+| Nominatim request policy | it rejects a request with no `User-Agent` and throttles above ~1 req/s; both failures look like "no result" | keep the `User-Agent` in `Geocode`, keep the job off the request path, and sleep between bulk lookups in a `runner` backfill |
+| Leftover `hawker_test` rows | test runs are transactional but `rails runner` and browser proofs are not, and the `hawker_profiles` singleton persists: an online profile from a proof failed an unrelated offline test | `test_helper.rb`'s `setup` resets the profile; still delete `Stop`/`Customer`/`Position` rows by hand with `RAILS_ENV=test ruby bin/rails runner "…"` before the gate |
+| `minitest/mock` | Minitest 6 shipped without it, so `Object#stub` raises `NoMethodError` | use `with_stub(owner, name, value)` from `test/test_helper.rb` |
 
 ---
 

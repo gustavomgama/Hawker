@@ -18,7 +18,8 @@ class Stop < ApplicationRecord
   scope :requested, -> { where(status: "requested") }
   scope :on_route, -> { where(status: ON_ROUTE).order(:sequence) }
 
-  after_commit :broadcast_changes, if: -> { previously_new_record? || saved_change_to_status? }
+  after_commit :broadcast_changes, if: -> { previously_new_record? || saved_change_to_status? || saved_change_to_latitude? }
+  after_commit :pin_missing_coordinates, on: :create, if: -> { latitude.nil? || longitude.nil? }
 
   def self.workspace_locals
     last_position = HawkerProfile.instance.last_position
@@ -206,6 +207,10 @@ class Stop < ApplicationRecord
     broadcast_stop_card
     Stop.on_route.where.not(id: id).each(&:broadcast_stop_card)
     broadcast_workspace
+  end
+
+  def pin_missing_coordinates
+    PinStopJob.perform_later(self)
   end
 
   def broadcast_workspace
